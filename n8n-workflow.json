@@ -1,0 +1,21 @@
+{
+  "nodes": [
+    {
+      "parameters": { "httpMethod": "POST", "path": "scraping" },
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook"
+    },
+    {
+      "parameters": {
+        "url": "https://serpapi.com/search.json",
+        "queryParametersUi": {
+          "parameter": [
+            { "name": "q", "value": "coworking space {{ $json.city }}" }
+          ]
+        }
+      },
+      "name": "Google Maps Scraping",
+      "type": "n8n-nodes-base.httpRequest"
+    }
+  ]
+}
