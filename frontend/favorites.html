@@ -10,9 +10,13 @@
 </head>
 
 <body>
+    <script src="js/theme.js"></script>
     <nav class="navbar">
-        <a href="/" class="brand">FreelancerHub</a>
+        <a href="/" class="brand"><i class="fas fa-bolt"></i> FreelancerHub</a>
         <div class="nav-links">
+            <button onclick="toggleTheme()" class="theme-toggle" title="Toggle Theme">
+                <i class="fas fa-sun" id="themeIcon"></i>
+            </button>
             <a href="/index.html" class="nav-link">Freelancers</a>
             <a href="/favorites.html" class="nav-link active">Favorites</a>
             <a href="/scraping.html" class="nav-link">Scraping</a>

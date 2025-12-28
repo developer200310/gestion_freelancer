@@ -12,13 +12,17 @@
 
 <body>
     <nav class="navbar">
-        <a href="/" class="brand">FreelancerHub</a>
+        <a href="/" class="brand"><i class="fas fa-bolt"></i> FreelancerHub</a>
         <div class="nav-links" id="navLinks">
+            <button onclick="toggleTheme()" class="theme-toggle" title="Toggle Theme">
+                <i class="fas fa-sun" id="themeIcon"></i>
+            </button>
             <a href="/index.html" class="nav-link active">Freelancers</a>
             <span id="authNav"></span>
         </div>
     </nav>
 
+    <script src="js/theme.js"></script>
     <script>
         // Update navbar based on auth status
         const authNav = document.getElementById('authNav');
@@ -26,7 +30,7 @@
             authNav.innerHTML = `
                 <a href="/favorites.html" class="nav-link">Favorites</a>
                 <a href="/scraping.html" class="nav-link">Scraping</a>
-                <button onclick="logout()" class="btn btn-outline">Logout</button>
+                <button onclick="logout()" class="btn btn-outline" style="border:none">Logout</button>
             `;
         } else {
             authNav.innerHTML = `
@@ -37,7 +41,7 @@
     </script>
 
     <div class="container">
-        <div class="toolbar">
+        <div class="toolbar glass-effect">
             <input type="text" id="searchInput" class="form-input" style="flex:1"
                 placeholder="Search by name, skill, city...">
             <select id="statusFilter" class="form-input" style="width:auto">
@@ -60,7 +64,7 @@
 
     <!-- Modal -->
     <div id="freelancerModal" class="modal">
-        <div class="modal-content">
+        <div class="modal-content glass-effect">
             <h2 id="modalTitle" style="margin-bottom:1rem">Add Freelancer</h2>
             <form id="freelancerForm">
                 <input type="hidden" id="freelancerId">

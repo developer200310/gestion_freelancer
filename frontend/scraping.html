@@ -10,9 +10,13 @@
 </head>
 
 <body>
+    <script src="js/theme.js"></script>
     <nav class="navbar">
-        <a href="/" class="brand">FreelancerHub</a>
+        <a href="/" class="brand"><i class="fas fa-bolt"></i> FreelancerHub</a>
         <div class="nav-links">
+            <button onclick="toggleTheme()" class="theme-toggle" title="Toggle Theme">
+                <i class="fas fa-sun" id="themeIcon"></i>
+            </button>
             <a href="/index.html" class="nav-link">Freelancers</a>
             <a href="/favorites.html" class="nav-link">Favorites</a>
             <a href="/scraping.html" class="nav-link active">Scraping</a>
@@ -20,26 +24,49 @@
         </div>
     </nav>
     <div class="container">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2rem">
-            <h2>Coworking Spaces (Scraped)</h2>
-            <button id="triggerBtn" class="btn btn-primary">
-                <i class="fas fa-sync"></i> Trigger n8n Workflow
+        <h2 style="margin-bottom:1rem">Business Scraper (Google Maps)</h2>
+
+        <div class="glass-effect" style="padding:2rem; border-radius:1rem; margin-bottom:2rem">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; margin-bottom:1rem">
+                <div>
+                    <label style="display:block; margin-bottom:0.5rem; font-weight:500">City:</label>
+                    <select id="citySelect" class="form-input" style="width:100%">
+                        <option value="">All Cities</option>
+                        <option value="Casablanca">Casablanca</option>
+                        <option value="Rabat">Rabat</option>
+                        <option value="Marrakech">Marrakech</option>
+                        <option value="Fes">Fes</option>
+                        <option value="Tanger">Tanger</option>
+                        <option value="Agadir">Agadir</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="display:block; margin-bottom:0.5rem; font-weight:500">Keyword (Business Type):</label>
+                    <input type="text" id="keywordInput" class="form-input" style="width:100%"
+                        placeholder="ex: école, restaurant, garage..." value="coworking space">
+                </div>
+            </div>
+            <button id="triggerBtn" class="btn btn-primary" style="width:100%">
+                <i class="fas fa-search"></i> Scrape Businesses
             </button>
         </div>
 
-        <table style="width:100%; border-collapse:collapse; background:white; border-radius:8px; overflow:hidden">
-            <thead style="background:#F3F4F6">
-                <tr>
-                    <th style="padding:1rem; text-align:left">Name</th>
-                    <th style="padding:1rem; text-align:left">Address</th>
-                    <th style="padding:1rem; text-align:left">Rating</th>
-                    <th style="padding:1rem; text-align:left">City</th>
-                </tr>
-            </thead>
-            <tbody id="scrapingTable">
-                <!-- Data -->
-            </tbody>
-        </table>
+        <div class="glass-effect" style="border-radius:1rem; overflow:hidden; margin-top:2rem">
+            <table style="width:100%; border-collapse:collapse;">
+                <thead style="background: rgba(139, 92, 246, 0.1); border-bottom: 1px solid var(--border-color)">
+                    <tr>
+                        <th style="padding:1rem; text-align:left; font-weight:600">Name</th>
+                        <th style="padding:1rem; text-align:left; font-weight:600">Address</th>
+                        <th style="padding:1rem; text-align:left; font-weight:600">Phone</th>
+                        <th style="padding:1rem; text-align:left; font-weight:600">Rating</th>
+                        <th style="padding:1rem; text-align:left; font-weight:600">City</th>
+                    </tr>
+                </thead>
+                <tbody id="scrapingTable">
+                    <!-- Data -->
+                </tbody>
+            </table>
+        </div>
     </div>
 
     <!-- Toast Notification -->

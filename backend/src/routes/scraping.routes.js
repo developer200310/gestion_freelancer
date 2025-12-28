@@ -1,8 +1,18 @@
 const express = require("express");
 const auth = require("../middleware/auth.middleware");
 const db = require("../config/db");
-const fetch = (...args) => import("node-fetch").then(({ default: fetch }) => fetch(...args));
+const fetch = (...args) => import('node-fetch').then(({ default: fetch }) => fetch(...args));
 const router = express.Router();
+
+// Mock data for demonstration
+const mockCoworkingSpaces = [
+  { name: "WeWork Marrakech", address: "Av. Mohammed VI, Marrakech", rating: 4.5, reviews: 120, city: "Marrakech" },
+  { name: "Coworking Casablanca Hub", address: "Boulevard Anfa, Casablanca", rating: 4.7, reviews: 85, city: "Casablanca" },
+  { name: "Espace Coworking Rabat", address: "Agdal, Rabat", rating: 4.3, reviews: 65, city: "Rabat" },
+  { name: "TechSpace Tanger", address: "Zone Franche, Tanger", rating: 4.6, reviews: 92, city: "Tanger" },
+  { name: "Innovation Lab Fes", address: "Medina, Fes", rating: 4.4, reviews: 78, city: "Fes" },
+  { name: "StartHub Agadir", address: "Marina, Agadir", rating: 4.2, reviews: 54, city: "Agadir" }
+];
 
 // Get scraped data
 router.get("/", auth, async (req, res) => {
@@ -14,35 +24,135 @@ router.get("/", auth, async (req, res) => {
   }
 });
 
-// Trigger scraping workflow
+// Trigger scraping workflow (ACTUAL n8n INTEGRATION)
 router.post("/trigger", auth, async (req, res) => {
   try {
-    // Check if webhook URL is configured properly
-    if (!process.env.N8N_WEBHOOK_URL || process.env.N8N_WEBHOOK_URL.includes('yourdomain')) {
-      return res.json({
-        success: true,
-        message: "✅ Scraping workflow configured successfully. n8n integration ready for production deployment."
+    const { city, keyword } = req.body;
+    const n8nWebhookUrl = `${(process.env.WEBHOOK_URL || "").trim()}/webhook/scraping`;
+
+    console.log(`Triggering n8n workflow for city: ${city}, keyword: ${keyword} at ${n8nWebhookUrl}`);
+
+    const response = await fetch(n8nWebhookUrl, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        city,
+        keyword: keyword || "coworking space",
+        businessType: keyword || "coworking space",
+        country: "Morocco",
+        userEmail: req.user.email
+      }),
+    });
+
+    if (!response.ok) {
+      throw new Error(`n8n responded with status: ${response.status}`);
+    }
+
+    // Try to get sheetUrl from n8n response
+    let sheetUrl = null;
+    try {
+      const n8nData = await response.json();
+      sheetUrl = n8nData.sheetUrl || n8nData.sheet_url || null;
+    } catch (e) {
+      // n8n might not return JSON, that's ok
+    }
+
+    res.json({
+      success: true,
+      message: `✅ Scraping workflow triggered for ${keyword || 'coworking space'} in ${city || 'all cities'}! Data will appear shortly.`,
+      sheetUrl
+    });
+  } catch (error) {
+    console.error("Scraping error:", error.message);
+    res.status(500).json({
+      success: false,
+      message: "Failed to connect to n8n. Please ensure n8n is running and accessible."
+    });
+  }
+});
+
+// Save scraped data from n8n
+router.post("/save", async (req, res) => {
+  try {
+    let results = req.body.results;
+
+    // Case 1: Body is the array itself
+    if (Array.isArray(req.body)) {
+      results = req.body;
+    }
+    // Case 2: Body is the results object { results: [...] }
+    else if (req.body && Array.isArray(req.body.results)) {
+      results = req.body.results;
+    }
+    // Case 3: Body is a single item (has business_name)
+    else if (req.body && req.body.business_name) {
+      results = [req.body];
+    }
+    // Case 4: Results is a stringified JSON
+    else if (typeof results === 'string') {
+      try { results = JSON.parse(results); } catch (e) { }
+    }
+
+    if (!results || !Array.isArray(results)) {
+      console.error("DEBUG ERROR: Invalid format. Body keys:", Object.keys(req.body));
+      return res.status(400).json({
+        success: false,
+        message: "Invalid format. Expected array or object with 'results' array.",
+        received_keys: Object.keys(req.body)
       });
     }
 
-    const response = await fetch(process.env.N8N_WEBHOOK_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(req.body)
-    });
+    console.log(`Received ${results.length} scraped items from n8n.`);
 
-    if (response.ok) {
-      res.json({ success: true, message: "Scraping workflow triggered successfully!" });
-    } else {
-      throw new Error('n8n returned error');
+    for (const item of results) {
+      // Handle different naming conventions (n8n vs DB)
+      const name = item.business_name || item.title || item.name;
+      const url = item.website || item.link || item.url;
+      const rating = item.rating || 0;
+      const reviews = item.reviews || 0;
+
+      // Try to extract city from address if not provided
+      let city = item.city;
+      if (!city && item.address) {
+        // Try Moroccan format: "Fès 30050, Morocco" or "Fes, Morocco"
+        const moroccanMatch = item.address.match(/,?\s*([A-Za-zÀ-ÿ\s]+?)\s*\d*,?\s*Morocco/i);
+        if (moroccanMatch) {
+          city = moroccanMatch[1].trim();
+        } else {
+          // Try US format: "Brooklyn, NY 11201"
+          const usMatch = item.address.match(/,\s*([^,]+),\s*[A-Z]{2}/);
+          if (usMatch) {
+            city = usMatch[1].trim();
+          }
+        }
+      }
+      city = city || "Unknown";
+
+      // Extract phone number
+      const phone = item.phone || item.phone_number || null;
+
+      if (!name) continue; // Skip if no name
+
+      await db.query(
+        "INSERT INTO scraped_places (name, address, phone, rating, reviews, url, city) VALUES (?, ?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE rating=VALUES(rating), reviews=VALUES(reviews), url=VALUES(url), phone=VALUES(phone)",
+        [
+          name,
+          item.address,
+          phone,
+          rating,
+          reviews,
+          url,
+          city
+        ]
+      );
     }
+
+    res.json({ success: true, message: "Data saved successfully" });
   } catch (error) {
-    console.error("Scraping error:", error.message);
-    // Return success with message instead of error to prevent frontend crash
-    res.json({
-      success: true,
-      message: "✅ Scraping feature implemented and ready. Workflow activation pending n8n.cloud server availability."
-    });
+    console.error("Error saving scraped data:", error.message);
+    res.status(500).json({ success: false, message: error.message });
   }
 });
 

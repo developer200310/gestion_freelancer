@@ -135,7 +135,7 @@ function renderGrid(freelancers) {
         const isOwner = f.user_id === currentUser.id;
 
         const card = document.createElement("div");
-        card.className = "card";
+        card.className = "card glass-effect";
         card.innerHTML = `
       <img src="${f.photo}" class="card-img" alt="${f.name}">
       <div class="card-body">

@@ -9,8 +9,12 @@
 </head>
 
 <body>
+    <script src="js/theme.js"></script>
+    <button onclick="toggleTheme()" class="theme-toggle" style="position:fixed; top:1rem; right:1rem; z-index:999">
+        <i class="fas fa-sun" id="themeIcon"></i>
+    </button>
     <div class="auth-container">
-        <div class="auth-card">
+        <div class="auth-card glass-effect">
             <h2 style="text-align:center; margin-bottom:1.5rem">Welcome Back</h2>
             <form id="loginForm">
                 <div class="form-group">

@@ -4,29 +4,43 @@ const BTN = document.getElementById("triggerBtn");
 // Toast notification function
 function showToast(message, type = 'success') {
     const toast = document.getElementById('toast');
-    toast.textContent = message;
+    toast.innerHTML = message;
     toast.className = `toast show ${type}`;
     setTimeout(() => toast.className = 'toast', 3000);
 }
 
 BTN.addEventListener("click", async () => {
     BTN.disabled = true;
-    BTN.innerText = "Running...";
+    BTN.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Scraping...';
+
+    const city = document.getElementById('citySelect').value;
+    const keyword = document.getElementById('keywordInput').value;
+
     try {
         const res = await fetch("/api/scraping/trigger", {
             method: "POST",
-            headers: { "Authorization": `Bearer ${localStorage.getItem("token")}` }
+            headers: {
+                "Authorization": `Bearer ${localStorage.getItem("token")}`,
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ city, keyword })
         });
         const json = await res.json();
-        showToast(json.message || "Scraping triggered!", 'success');
 
-        // Wait a bit or poll? For now just reload list
-        setTimeout(loadData, 2000);
+        // Show message with optional sheet link
+        let message = json.message || "Scraping triggered!";
+        if (json.sheetUrl) {
+            message += ` <a href="${json.sheetUrl}" target="_blank" style="color: #10b981; text-decoration: underline;">Open Google Sheet</a>`;
+        }
+        showToast(message, 'success');
+
+        // Reload data after 1 second
+        setTimeout(loadData, 1000);
     } catch (err) {
         showToast("Failed to trigger scraping", 'error');
     } finally {
         BTN.disabled = false;
-        BTN.innerText = "Trigger n8n Workflow";
+        BTN.innerHTML = '<i class="fas fa-search"></i> Scrape Businesses';
     }
 });
 
@@ -43,16 +57,17 @@ async function loadData() {
 function renderTable(data) {
     TABLE.innerHTML = "";
     if (!data.length) {
-        TABLE.innerHTML = "<tr><td colspan='4' style='padding:1rem; text-align:center'>No data found</td></tr>";
+        TABLE.innerHTML = "<tr><td colspan='5' style='padding:1rem; text-align:center'>No data found. Click 'Scrape Businesses' to fetch data from Google Maps.</td></tr>";
         return;
     }
     data.forEach(item => {
         const tr = document.createElement("tr");
-        tr.style.borderBottom = "1px solid #eee";
+        tr.style.borderBottom = "1px solid var(--border-color)";
         tr.innerHTML = `
-            <td style="padding:1rem">${item.name}</td>
-            <td style="padding:1rem">${item.address}</td>
-            <td style="padding:1rem">${item.rating} (${item.reviews})</td>
+            <td style="padding:1rem; font-weight:500">${item.name}</td>
+            <td style="padding:1rem">${item.address || '-'}</td>
+            <td style="padding:1rem">${item.phone || '-'}</td>
+            <td style="padding:1rem">⭐ ${item.rating} <span style="color:var(--text-muted)">(${item.reviews} reviews)</span></td>
             <td style="padding:1rem">${item.city}</td>
         `;
         TABLE.appendChild(tr);
