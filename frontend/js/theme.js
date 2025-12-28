@@ -7,6 +7,9 @@ const toggleTheme = () => {
     html.setAttribute('data-theme', newTheme);
     localStorage.setItem('theme', newTheme);
     updateIcon(newTheme);
+
+    // Notify components that theme has changed
+    window.dispatchEvent(new CustomEvent('themeChanged', { detail: { theme: newTheme } }));
 };
 
 const updateIcon = (theme) => {

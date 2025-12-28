@@ -24,6 +24,48 @@ router.get("/", auth, async (req, res) => {
   }
 });
 
+// Get platform statistics
+router.get("/stats", auth, async (req, res) => {
+  try {
+    const [[{ freelancersCount }]] = await db.query("SELECT COUNT(*) as freelancersCount FROM freelancers");
+    const [[{ placesCount }]] = await db.query("SELECT COUNT(*) as placesCount FROM scraped_places");
+    const [[{ avgRate }]] = await db.query("SELECT AVG(rate) as avgRate FROM freelancers");
+
+    // Aggregations for charts
+    const [cityDistribution] = await db.query("SELECT city, COUNT(*) as count FROM freelancers GROUP BY city ORDER BY count DESC LIMIT 5");
+
+    // Better Skill Distribution: Split comma-separated skills
+    const [allSkillsRows] = await db.query("SELECT skill FROM freelancers");
+    const skillCounts = {};
+    allSkillsRows.forEach(row => {
+      if (row.skill) {
+        const skills = row.skill.split(',').map(s => s.trim().toUpperCase()).filter(s => s);
+        skills.forEach(s => {
+          skillCounts[s] = (skillCounts[s] || 0) + 1;
+        });
+      }
+    });
+
+    const skillDistribution = Object.entries(skillCounts)
+      .map(([skill, count]) => ({ skill, count }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 8); // Top 8 skills
+
+    res.json({
+      success: true,
+      data: {
+        totalFreelancers: freelancersCount,
+        totalPlaces: placesCount,
+        avgRate: Math.round(avgRate || 0),
+        cityDistribution,
+        skillDistribution
+      }
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
 // Trigger scraping workflow (ACTUAL n8n INTEGRATION)
 router.post("/trigger", auth, async (req, res) => {
   try {

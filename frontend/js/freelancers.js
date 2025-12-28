@@ -124,7 +124,7 @@ async function loadFreelancers() {
 function renderGrid(freelancers) {
     grid.innerHTML = "";
     if (!freelancers.length) {
-        grid.innerHTML = "<p>No freelancers found.</p>";
+        grid.innerHTML = `<p>${i18n.t('no_freelancers') || 'No freelancers found.'}</p>`;
         return;
     }
 
@@ -137,15 +137,15 @@ function renderGrid(freelancers) {
         const card = document.createElement("div");
         card.className = "card glass-effect";
         card.innerHTML = `
-      <img src="${f.photo}" class="card-img" alt="${f.name}">
+      <img src="${f.photo}" class="card-img" alt="${f.name}" onerror="this.src='https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&h=300&fit=crop&q=80'">
       <div class="card-body">
         <div style="display:flex; justify-content:space-between; align-items:start">
             <h3 class="card-title">${f.name}</h3>
-            <span class="badge badge-${f.status}">${f.status}</span>
+            <span class="badge badge-${f.status}">${i18n.t('filter_' + f.status)}</span>
         </div>
         <span class="card-subtitle">${f.skill}</span>
         <div class="card-info"><i class="fas fa-map-marker-alt"></i> ${f.city}</div>
-        <div class="card-info"><i class="fas fa-euro-sign"></i> ${f.rate}/h • ${f.experience} yrs exp</div>
+        <div class="card-info"><i class="fas fa-euro-sign"></i> ${f.rate}/h • ${f.experience} ${i18n.t('years')} ${i18n.t('experience').toLowerCase()}</div>
       </div>
       <div class="card-footer">
         <button class="btn btn-outline" onclick="toggleFavorite(${f.id})">
@@ -219,20 +219,22 @@ async function editFreelancer(id) {
         document.getElementById("fCity").value = f.city;
         document.getElementById("fPhoto").value = f.photo;
         document.getElementById("fStatus").value = f.status;
-        openModal('Edit Freelancer'); // Assuming openModal can take a title argument
+        openModal(true); // Edit mode
     }
 }
 
 // Modal
-function openModal(title = "Add Freelancer") { // Modified to accept title
-    modalTitle.innerText = title; // Set title here
+function openModal(isEdit = false) {
+    modalTitle.setAttribute('data-i18n', isEdit ? 'modal_edit_title' : 'modal_add_title');
+    i18n.applyTranslations(); // Refresh titles
     modal.classList.add("open");
 }
 function closeModal() {
     modal.classList.remove("open");
     form.reset();
     document.getElementById("freelancerId").value = "";
-    modalTitle.innerText = "Add Freelancer";
+    modalTitle.setAttribute('data-i18n', 'modal_add_title');
+    i18n.applyTranslations();
 }
 window.onclick = function (event) {
     if (event.target == modal) closeModal();

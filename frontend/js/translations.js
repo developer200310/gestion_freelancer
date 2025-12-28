@@ -1,0 +1,154 @@
+const translations = {
+    en: {
+        // Navbar
+        nav_freelancers: "Freelancers",
+        nav_favorites: "Favorites",
+        nav_scraping: "Scraping",
+        nav_stats: "Statistics",
+        nav_about: "About",
+        nav_login: "Login",
+        nav_register: "Register",
+        nav_logout: "Logout",
+
+        // Dashboard
+        search_placeholder: "Search by name, skill, city...",
+        filter_all: "All Statuses",
+        filter_available: "Available",
+        filter_busy: "Busy",
+        filter_inactive: "Inactive",
+        add_freelancer: "Add Freelancer",
+
+        // Freelancer Card
+        rate: "Rate",
+        experience: "Exp",
+        years: "Years",
+
+        // Scraping Page
+        scraping_title: "Business Scraper (Google Maps)",
+        city_label: "City:",
+        keyword_label: "Keyword (Business Type):",
+        scrape_btn: "Scrape Businesses",
+        table_name: "Name",
+        table_address: "Address",
+        table_phone: "Phone",
+        table_rating: "Rating",
+        table_city: "City",
+
+        // Statistics
+        stats_title: "Platform Statistics",
+        total_freelancers: "Total Freelancers",
+        avg_rate: "Average Rate",
+        places_scraped: "Places Scraped",
+
+        // About
+        about_title: "About FreelancerHub",
+        about_text: "FreelancerHub is a premium platform designed to connect top-tier Moroccan freelancers with global opportunities. Our advanced scraping engine helps you find businesses and partners across the kingdom with ease.",
+
+        // Modals / Common
+        modal_add_title: "Add Freelancer",
+        modal_edit_title: "Edit Freelancer",
+        name: "Name",
+        skill: "Skill",
+        rate_h: "Rate (€/h)",
+        photo_url: "Photo URL",
+        status: "Status",
+        cancel: "Cancel",
+        save: "Save",
+
+        // Auth
+        email: "Email",
+        password: "Password",
+        no_account: "Don't have an account?",
+        already_have_account: "Already have an account?",
+
+        // Footer
+        footer_slogan: "Connecting Moroccan talent with global opportunities.",
+        footer_links: "Quick Links",
+        footer_contact: "Contact",
+        footer_rights: "All rights reserved.",
+
+        // Favorites
+        no_favorites: "No favorites yet.",
+        remove: "Remove",
+        removed_fav: "Removed from favorites"
+    },
+    fr: {
+        // Navbar
+        nav_freelancers: "Freelances",
+        nav_favorites: "Favoris",
+        nav_scraping: "Scrapage",
+        nav_stats: "Statistiques",
+        nav_about: "À Propos",
+        nav_login: "Connexion",
+        nav_register: "Inscription",
+        nav_logout: "Déconnexion",
+
+        // Dashboard
+        search_placeholder: "Rechercher par nom, compétence, ville...",
+        filter_all: "Tous les Statuts",
+        filter_available: "Disponible",
+        filter_busy: "Occupé",
+        filter_inactive: "Inactif",
+        add_freelancer: "Ajouter un Freelance",
+
+        // Freelancer Card
+        rate: "Tarif",
+        experience: "Exp",
+        years: "Ans",
+
+        // Scraping Page
+        scraping_title: "Scraper de Business (Google Maps)",
+        city_label: "Ville:",
+        keyword_label: "Mot-clé (Type de commerce):",
+        scrape_btn: "Lancer le Scrapage",
+        table_name: "Nom",
+        table_address: "Adresse",
+        table_phone: "Téléphone",
+        table_rating: "Note",
+        table_city: "Ville",
+
+        // Statistics
+        stats_title: "Statistiques de la Plateforme",
+        total_freelancers: "Total Freelances",
+        avg_rate: "Tarif Moyen",
+        places_scraped: "Lieux Scrapés",
+
+        // About
+        about_title: "À Propos de FreelancerHub",
+        about_text: "FreelancerHub est une plateforme premium conçue pour connecter les meilleurs freelances marocains aux opportunités mondiales. Notre moteur de scrapage avancé vous aide à trouver facilement des entreprises et des partenaires à travers le royaume.",
+
+        // Modals / Common
+        modal_add_title: "Ajouter un Freelance",
+        modal_edit_title: "Modifier le Freelance",
+        name: "Nom",
+        skill: "Compétence",
+        rate_h: "Tarif (€/h)",
+        photo_url: "URL Photo",
+        status: "Statut",
+        cancel: "Annuler",
+        save: "Enregistrer",
+
+        // Auth
+        email: "Email",
+        password: "Mot de passe",
+        no_account: "Vous n'avez pas de compte ?",
+        already_have_account: "Vous avez déjà un compte ?",
+
+        // Footer
+        footer_slogan: "Connecter les talents marocains aux opportunités mondiales.",
+        footer_links: "Liens Rapides",
+        footer_contact: "Contact",
+        footer_rights: "Tous droits réservés.",
+
+        // Favorites
+        no_favorites: "Aucun favori pour le moment.",
+        remove: "Supprimer",
+        removed_fav: "Retiré des favoris"
+    }
+};
+
+if (typeof module !== 'undefined') {
+    module.exports = translations;
+} else {
+    window.translations = translations;
+}
