@@ -3,7 +3,7 @@ const FAV_API = "/api/favorites";
 
 let state = {
     page: 1,
-    limit: 4,
+    limit: 3,
     search: "",
     status: "",
     favorites: [] // store ids

@@ -2,11 +2,11 @@
 
 :root {
     /* Modern Violet/Purple Theme */
-    --primary: #9166f5;
+    --primary: #5d08f0;
     /* Violet 500 */
-    --primary-hover: #8741ff;
+    --primary-hover: #b23eff;
     /* Violet 600 */
-    --secondary: #20f7af;
+    --secondary: #53f1ff;
     /* Emerald 500 */
     --danger: #ef4444;
     /* Red 500 */
@@ -32,7 +32,7 @@
 
 [data-theme="dark"] {
     /* Dark Mode Overrides */
-    --bg-color: #0f172a;
+    --bg-color: #0b1222;
     /* Slate 900 */
     --card-bg: rgba(30, 41, 59, 0.7);
     /* Slate 800 Translucent */
@@ -54,8 +54,8 @@ body {
     font-family: 'Outfit', sans-serif;
     background-color: var(--bg-color);
     background-image:
-        radial-gradient(at 0% 0%, rgba(139, 92, 246, 0.15) 0px, transparent 50%),
-        radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.15) 0px, transparent 50%);
+        radial-gradient(at 0% 0%, rgba(138, 92, 246, 0) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(16, 185, 129, 0) 0px, transparent 50%);
     background-attachment: fixed;
     color: var(--text-main);
     line-height: 1.6;
