@@ -3,10 +3,19 @@ const API_URL = "/api/auth";
 // Check auth on load
 async function checkAuth() {
     const user = localStorage.getItem("user");
-    const isAuthPage = window.location.pathname.includes("login") || window.location.pathname.includes("register");
+    const isHomePage = window.location.pathname.includes("home.html");
+    const isRoot = window.location.pathname === "/" || window.location.pathname.endsWith("index.html");
+    const isAuthPage = window.location.pathname.includes("login.html") || window.location.pathname.includes("register.html");
 
-    if (!user && !isAuthPage && !window.location.pathname.includes("about") && window.location.pathname !== "/") {
-        window.location.href = "/login.html";
+    // If logged in and on home/login/register, go to dashboard (index.html)
+    if (user && (isHomePage || isAuthPage)) {
+        window.location.href = "/index.html";
+        return user;
+    }
+
+    // If NOT logged in and NOT on home or about, go to home
+    if (!user && !isHomePage && !window.location.pathname.includes("about.html")) {
+        window.location.href = "/home.html";
     }
     return user;
 }
@@ -28,8 +37,7 @@ function renderNavbar() {
         `;
     } else {
         authNav.innerHTML = `
-            <a href="/login.html" class="btn btn-primary" data-i18n="nav_login">Login</a>
-            <a href="/register.html" class="btn btn-outline" data-i18n="nav_register">Register</a>
+            <a href="/home.html" class="btn btn-primary" data-i18n="nav_login">Login</a>
         `;
     }
 
@@ -59,8 +67,8 @@ if (registerForm) {
         e.preventDefault();
         const data = {
             username: document.getElementById("username").value,
-            email: document.getElementById("email").value,
-            password: document.getElementById("password").value
+            email: document.getElementById("email_reg") ? document.getElementById("email_reg").value : document.getElementById("email").value,
+            password: document.getElementById("password_reg") ? document.getElementById("password_reg").value : document.getElementById("password").value
         };
 
         try {

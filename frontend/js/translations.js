@@ -57,9 +57,12 @@ const translations = {
 
         // Auth
         email: "Email",
+        username: "Username",
         password: "Password",
         no_account: "Don't have an account?",
         already_have_account: "Already have an account?",
+        home_subtitle: "The ultimate platform to discover, connect, and collaborate with top-tier freelancers worldwide.",
+        login_required: "Login Required",
 
         // Footer
         footer_slogan: "Connecting Moroccan talent with global opportunities.",
@@ -130,9 +133,12 @@ const translations = {
 
         // Auth
         email: "Email",
+        username: "Nom d'utilisateur",
         password: "Mot de passe",
         no_account: "Vous n'avez pas de compte ?",
         already_have_account: "Vous avez déjà un compte ?",
+        home_subtitle: "La plateforme ultime pour découvrir, se connecter et collaborer avec les meilleurs freelances du monde entier.",
+        login_required: "Connexion Requise",
 
         // Footer
         footer_slogan: "Connecter les talents marocains aux opportunités mondiales.",
