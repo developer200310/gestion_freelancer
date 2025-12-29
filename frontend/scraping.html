@@ -50,12 +50,10 @@
     <div class="container">
         <h2 style="margin-bottom:1rem" data-i18n="scraping_title">Business Scraper (Google Maps)</h2>
 
-        <div class="glass-effect" style="padding:2rem; border-radius:1rem; margin-bottom:2rem">
-            <div class="grid"
-                style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:1.5rem; margin-bottom:1rem">
-                <div>
-                    <label style="display:block; margin-bottom:0.5rem; font-weight:500"
-                        data-i18n="city_label">City:</label>
+        <div class="glass-effect" style="padding:2.5rem; border-radius:2rem; margin-bottom:2rem">
+            <div class="form-row">
+                <div class="form-group">
+                    <label data-i18n="city_label">City:</label>
                     <select id="citySelect" class="form-input">
                         <option value="" data-i18n="filter_all">All Cities</option>
                         <option value="Casablanca">Casablanca</option>
@@ -66,9 +64,8 @@
                         <option value="Agadir">Agadir</option>
                     </select>
                 </div>
-                <div>
-                    <label style="display:block; margin-bottom:0.5rem; font-weight:500"
-                        data-i18n="keyword_label">Keyword (Business Type):</label>
+                <div class="form-group">
+                    <label data-i18n="keyword_label">Keyword (Business Type):</label>
                     <input type="text" id="keywordInput" class="form-input"
                         placeholder="ex: école, restaurant, garage..." value="coworking space">
                 </div>
