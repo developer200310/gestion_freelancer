@@ -5,9 +5,7 @@ let lastData = null;
 
 async function loadStats() {
     try {
-        const res = await fetch("/api/scraping/stats", {
-            headers: { "Authorization": `Bearer ${localStorage.getItem("token")}` }
-        });
+        const res = await fetch("/api/scraping/stats");
         const json = await res.json();
 
         if (json.success) {
@@ -45,7 +43,7 @@ function renderCityChart(distribution) {
             labels: distribution.map(d => d.city),
             datasets: [{
                 data: distribution.map(d => d.count),
-                backgroundColor: ['#8b5cf6', '#10b981', '#ef4444', '#f59e0b', '#3b82f6'],
+                backgroundColor: ['#c266ffff', '#44fff6ff', '#ff67caff', '#ffba43ff', '#377cebff'],
                 borderWidth: 0
             }]
         },

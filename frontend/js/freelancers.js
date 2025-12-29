@@ -70,8 +70,7 @@ form.addEventListener("submit", async (e) => {
         const res = await fetch(url, {
             method,
             headers: {
-                "Content-Type": "application/json",
-                "Authorization": `Bearer ${localStorage.getItem("token")}`
+                "Content-Type": "application/json"
             },
             body: JSON.stringify(payload)
         });
@@ -100,9 +99,7 @@ async function loadFreelancers() {
         // parallel fetch for favorites to mark them
         const [resItems, resFavs] = await Promise.all([
             fetch(`${API_BASE}?${query}`),
-            fetch(`${FAV_API}/my-favorites`, {
-                headers: { "Authorization": `Bearer ${localStorage.getItem("token")}` }
-            })
+            fetch(`${FAV_API}/my-favorites`)
         ]);
 
         const data = await resItems.json();
@@ -182,8 +179,7 @@ async function deleteFreelancer(id) {
     if (!requireAuth('delete freelancers')) return;
     if (!confirm("Delete this freelancer?")) return;
     await fetch(`${API_BASE}/${id}`, {
-        method: "DELETE",
-        headers: { "Authorization": `Bearer ${localStorage.getItem("token")}` }
+        method: "DELETE"
     });
     loadFreelancers();
 }
@@ -194,8 +190,7 @@ async function toggleFavorite(id) {
     const isFav = state.favorites.includes(id);
     const method = isFav ? "DELETE" : "POST";
     await fetch(`${FAV_API}/${id}`, {
-        method,
-        headers: { "Authorization": `Bearer ${localStorage.getItem("token")}` }
+        method
     });
     // Assuming loadFavorites() is a function that updates the state.favorites
     // If not, it should be loadFreelancers() to refresh the grid.

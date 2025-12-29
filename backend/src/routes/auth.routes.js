@@ -17,7 +17,14 @@ router.post("/register", async (req, res) => {
         const user = { id: result.insertId, username, email };
         const token = jwt.sign({ id: user.id }, process.env.JWT_SECRET);
 
-        res.json({ success: true, token, user });
+        res.cookie("token", token, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "strict",
+            maxAge: 30 * 24 * 60 * 60 * 1000 // 30 days
+        });
+
+        res.json({ success: true, user });
     } catch (error) {
         if (error.code === 'ER_DUP_ENTRY') {
             return res.status(400).json({ success: false, message: "This email is already registered. Please login instead." });
@@ -39,7 +46,19 @@ router.post("/login", async (req, res) => {
     // Don't send password back
     const { password: _, ...userWithoutPassword } = user;
 
-    res.json({ success: true, token, user: userWithoutPassword });
+    res.cookie("token", token, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "strict",
+        maxAge: 30 * 24 * 60 * 60 * 1000 // 30 days
+    });
+
+    res.json({ success: true, user: userWithoutPassword });
+});
+
+router.post("/logout", (req, res) => {
+    res.clearCookie("token");
+    res.json({ success: true, message: "Logged out" });
 });
 
 router.get("/me", require("../middleware/auth.middleware"), async (req, res) => {

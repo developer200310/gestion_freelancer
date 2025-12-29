@@ -20,7 +20,6 @@ BTN.addEventListener("click", async () => {
         const res = await fetch("/api/scraping/trigger", {
             method: "POST",
             headers: {
-                "Authorization": `Bearer ${localStorage.getItem("token")}`,
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({ city, keyword })
@@ -45,9 +44,7 @@ BTN.addEventListener("click", async () => {
 });
 
 async function loadData() {
-    const res = await fetch("/api/scraping", {
-        headers: { "Authorization": `Bearer ${localStorage.getItem("token")}` }
-    });
+    const res = await fetch("/api/scraping");
     const json = await res.json();
     if (json.success) {
         renderTable(json.data);

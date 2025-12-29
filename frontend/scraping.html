@@ -28,12 +28,7 @@
             <div class="nav-links" id="navLinks">
                 <a href="/index.html" class="nav-link" data-i18n="nav_freelancers">Freelancers</a>
                 <a href="/about.html" class="nav-link" data-i18n="nav_about">About</a>
-                <span id="authNav">
-                    <a href="/favorites.html" class="nav-link" data-i18n="nav_favorites">Favorites</a>
-                    <a href="/scraping.html" class="nav-link active" data-i18n="nav_scraping">Scraping</a>
-                    <a href="/statistics.html" class="nav-link" data-i18n="nav_stats">Statistics</a>
-                    <button onclick="logout()" class="btn btn-outline" data-i18n="nav_logout">Logout</button>
-                </span>
+                <span id="authNav"></span>
             </div>
         </div>
     </nav>
@@ -41,11 +36,6 @@
     <script src="js/translations.js"></script>
     <script src="js/i18n.js"></script>
     <script src="js/theme.js"></script>
-    <script>
-        function toggleMenu() {
-            document.getElementById('navLinks').classList.toggle('active');
-        }
-    </script>
 
     <div class="container">
         <h2 style="margin-bottom:1rem" data-i18n="scraping_title">Business Scraper (Google Maps)</h2>

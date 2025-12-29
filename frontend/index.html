@@ -37,27 +37,6 @@
     <script src="js/translations.js"></script>
     <script src="js/i18n.js"></script>
     <script src="js/theme.js"></script>
-    <script>
-        function toggleMenu() {
-            document.getElementById('navLinks').classList.toggle('active');
-        }
-
-        // Update navbar based on auth status
-        const authNav = document.getElementById('authNav');
-        if (localStorage.getItem('token')) {
-            authNav.innerHTML = `
-                <a href="/favorites.html" class="nav-link" data-i18n="nav_favorites">Favorites</a>
-                <a href="/scraping.html" class="nav-link" data-i18n="nav_scraping">Scraping</a>
-                <a href="/statistics.html" class="nav-link" data-i18n="nav_stats">Statistics</a>
-                <button onclick="logout()" class="btn btn-outline" data-i18n="nav_logout">Logout</button>
-            `;
-        } else {
-            authNav.innerHTML = `
-                <a href="/login.html" class="btn btn-primary" data-i18n="nav_login">Login</a>
-                <a href="/register.html" class="btn btn-outline" data-i18n="nav_register">Register</a>
-            `;
-        }
-    </script>
 
     <div class="container">
         <div class="toolbar glass-effect">

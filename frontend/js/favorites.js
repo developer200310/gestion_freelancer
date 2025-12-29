@@ -1,9 +1,7 @@
 const FAV_GRID = document.getElementById("favoritesGrid");
 
 async function loadFavorites() {
-    const res = await fetch("/api/favorites/my-favorites", {
-        headers: { "Authorization": `Bearer ${localStorage.getItem("token")}` }
-    });
+    const res = await fetch("/api/favorites/my-favorites");
     const json = await res.json();
 
     if (json.success) {
@@ -49,8 +47,7 @@ function showToast(message) {
 async function removeFavorite(id) {
     try {
         const res = await fetch(`/api/favorites/${id}`, {
-            method: "DELETE",
-            headers: { "Authorization": `Bearer ${localStorage.getItem("token")}` }
+            method: "DELETE"
         });
         const json = await res.json();
         if (json.success) {
