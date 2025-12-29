@@ -1,13 +1,6 @@
 const TABLE = document.getElementById("scrapingTable");
 const BTN = document.getElementById("triggerBtn");
 
-// Toast notification function
-function showToast(message, type = 'success') {
-    const toast = document.getElementById('toast');
-    toast.innerHTML = message;
-    toast.className = `toast show ${type}`;
-    setTimeout(() => toast.className = 'toast', 3000);
-}
 
 BTN.addEventListener("click", async () => {
     BTN.disabled = true;

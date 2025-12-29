@@ -31,15 +31,20 @@ document.getElementById("statusFilter").addEventListener("change", (e) => {
 
 // Check if user is authenticated
 function isAuthenticated() {
-    return !!localStorage.getItem('token');
+    return !!localStorage.getItem('user');
 }
 
 // Require authentication or redirect
 function requireAuth(action) {
     if (!isAuthenticated()) {
-        if (confirm(`You must login to ${action}. Go to login page?`)) {
-            window.location.href = '/login.html';
-        }
+        showConfirm({
+            title: i18n.t('login_required') || "Login Required",
+            message: `You must login to ${action}. Go to login page?`,
+            icon: "fa-user-lock",
+            confirmText: i18n.t('nav_login') || "Login",
+            cancelText: i18n.t('cancel') || "Cancel",
+            onConfirm: () => window.location.href = '/login.html'
+        });
         return false;
     }
     return true;
@@ -78,8 +83,9 @@ form.addEventListener("submit", async (e) => {
         if (res.ok) {
             closeModal();
             loadFreelancers();
+            showToast(id ? "Freelancer updated!" : "Freelancer added!", "success");
         } else {
-            alert("Operation failed");
+            showToast("Operation failed", "error");
         }
     } catch (err) {
         console.error(err);
@@ -177,11 +183,24 @@ function renderPagination(pageInfo) {
 // Delete
 async function deleteFreelancer(id) {
     if (!requireAuth('delete freelancers')) return;
-    if (!confirm("Delete this freelancer?")) return;
-    await fetch(`${API_BASE}/${id}`, {
-        method: "DELETE"
+
+    showConfirm({
+        title: "Delete Freelancer",
+        message: "Are you sure you want to remove this freelancer from the platform?",
+        icon: "fa-trash-alt",
+        confirmText: "Delete",
+        onConfirm: async () => {
+            const res = await fetch(`${API_BASE}/${id}`, {
+                method: "DELETE"
+            });
+            if (res.ok) {
+                showToast("Freelancer deleted", "success");
+                loadFreelancers();
+            } else {
+                showToast("Failed to delete", "error");
+            }
+        }
     });
-    loadFreelancers();
 }
 
 // Toggle favorite
