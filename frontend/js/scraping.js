@@ -1,7 +1,6 @@
 const TABLE = document.getElementById("scrapingTable");
 const BTN = document.getElementById("triggerBtn");
 
-
 BTN.addEventListener("click", async () => {
     BTN.disabled = true;
     BTN.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Scraping...';
@@ -9,27 +8,39 @@ BTN.addEventListener("click", async () => {
     const city = document.getElementById('citySelect').value;
     const keyword = document.getElementById('keywordInput').value;
 
+    console.log(`Triggering scrape for ${keyword} in ${city}...`);
+
     try {
         const res = await fetch("/api/scraping/trigger", {
             method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ city, keyword })
         });
+
+        console.log("Response status:", res.status);
         const json = await res.json();
+        console.log("Response data:", json);
 
-        // Show message with optional sheet link
-        let message = json.message || "Scraping triggered!";
-        if (json.sheetUrl) {
-            message += ` <a href="${json.sheetUrl}" target="_blank" style="color: #10b981; text-decoration: underline;">Open Google Sheet</a>`;
+        if (res.ok && json.success) {
+            let message = json.message || "Scraping triggered!";
+            if (json.sheetUrl) {
+                message += ` <br><a href="${json.sheetUrl}" target="_blank" style="color: #10b981; text-decoration: underline; font-weight:600">Open Google Sheet</a>`;
+            }
+            showToast(message, 'success');
+
+            // Start polling for data
+            pollForData(5, 3000); // Poll 5 times, every 3 seconds
+        } else {
+            if (res.status === 401 || res.status === 403) {
+                showToast("Please login to trigger scraping", 'error');
+                setTimeout(() => window.location.href = 'login.html', 2000);
+                return;
+            }
+            showToast(json.message || "Failed to trigger scraping", 'error');
         }
-        showToast(message, 'success');
-
-        // Reload data after 1 second
-        setTimeout(loadData, 1000);
     } catch (err) {
-        showToast("Failed to trigger scraping", 'error');
+        console.error("Fetch error:", err);
+        showToast("Error connecting to server. Check console.", 'error');
     } finally {
         BTN.disabled = false;
         BTN.innerHTML = '<i class="fas fa-search"></i> Scrape Businesses';
@@ -37,17 +48,31 @@ BTN.addEventListener("click", async () => {
 });
 
 async function loadData() {
-    const res = await fetch("/api/scraping");
-    const json = await res.json();
-    if (json.success) {
-        renderTable(json.data);
+    try {
+        const res = await fetch("/api/scraping");
+        const json = await res.json();
+        if (json.success) {
+            renderTable(json.data);
+        }
+    } catch (err) {
+        console.error("Could not load data:", err);
     }
+}
+
+function pollForData(retries, interval) {
+    let count = 0;
+    const poller = setInterval(async () => {
+        count++;
+        console.log(`Polling for data... (${count}/${retries})`);
+        await loadData();
+        if (count >= retries) clearInterval(poller);
+    }, interval);
 }
 
 function renderTable(data) {
     TABLE.innerHTML = "";
-    if (!data.length) {
-        TABLE.innerHTML = "<tr><td colspan='5' style='padding:1rem; text-align:center'>No data found. Click 'Scrape Businesses' to fetch data from Google Maps.</td></tr>";
+    if (!data || !data.length) {
+        TABLE.innerHTML = "<tr><td colspan='5' style='padding:2rem; text-align:center; color: var(--text-muted)'>No data found. Wait 10-20 seconds after scraping.</td></tr>";
         return;
     }
     data.forEach(item => {
@@ -57,11 +82,12 @@ function renderTable(data) {
             <td style="padding:1rem; font-weight:500">${item.name}</td>
             <td style="padding:1rem">${item.address || '-'}</td>
             <td style="padding:1rem">${item.phone || '-'}</td>
-            <td style="padding:1rem">⭐ ${item.rating} <span style="color:var(--text-muted)">(${item.reviews} reviews)</span></td>
+            <td style="padding:1rem">⭐ ${item.rating || 'N/A'} <span style="color:var(--text-muted)">(${item.reviews || 0} reviews)</span></td>
             <td style="padding:1rem">${item.city}</td>
         `;
         TABLE.appendChild(tr);
     });
 }
 
+// Initial load
 loadData();

@@ -10,38 +10,60 @@ async function testConnection() {
         return;
     }
 
-    const fullUrl = `${webhookUrl.trim()}/webhook/scraping`;
+    let fullUrl = webhookUrl.trim();
+    if (!fullUrl.includes('/webhook')) {
+        fullUrl = fullUrl.replace(/\/$/, '') + '/webhook/scraping';
+    }
     console.log(`Target URL: ${fullUrl}`);
 
     try {
-        console.log("Attempting POST request...");
-        // Dynamic import for node-fetch if using CommonJS
         const fetch = (...args) => import('node-fetch').then(({ default: fetch }) => fetch(...args));
 
-        const response = await fetch(fullUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ city: "Test City" })
-        });
+        async function tryMethod(method) {
+            console.log(`\nTesting ${method} request...`);
+            try {
+                const options = {
+                    method: method,
+                    headers: { 'Content-Type': 'application/json' }
+                };
+                if (method === 'POST') {
+                    options.body = JSON.stringify({
+                        city: "Test City",
+                        keyword: "test",
+                        serpapiKey: process.env.SERPAPI_KEY || "missing"
+                    });
+                }
 
-        console.log(`Response Status: ${response.status} ${response.statusText}`);
+                const response = await fetch(fullUrl, options);
+                console.log(`${method} Status: ${response.status} ${response.statusText}`);
 
-        if (response.ok) {
-            console.log("✅ SUCCESS: Connected to n8n webhook successfully.");
-        } else {
-            console.log("❌ FAILURE: n8n returned an error.");
-            const text = await response.text();
-            console.log("Response Body:", text);
-            if (response.status === 404) {
-                console.log("Hint: 404 usually means the workflow is NOT active or the method/path is wrong.");
+                if (response.ok) {
+                    console.log(`✅ ${method} SUCCESS!`);
+                    return true;
+                } else {
+                    console.log(`❌ ${method} FAILURE. (Status ${response.status})`);
+                    const text = await response.text();
+                    if (text) console.log("Response:", text.substring(0, 100));
+                    return false;
+                }
+            } catch (e) {
+                console.error(`❌ ${method} ERROR: ${e.message}`);
+                return false;
             }
         }
-    } catch (error) {
-        console.error("❌ ERROR: Could not connect to n8n.");
-        console.error(`Details: ${error.message}`);
-        if (error.code === 'ECONNREFUSED') {
-            console.log("Hint: Connection refused. Is n8n running? Is the port correct?");
+
+        const postOk = await tryMethod('POST');
+        const getOk = await tryMethod('GET');
+
+        if (getOk && !postOk) {
+            console.log("\n💡 HINT: Your n8n Webhook node seems to be set to GET. Please change it to 'POST' in the n8n Webhook node parameters.");
+        } else if (!getOk && !postOk) {
+            console.log("\n💡 HINT: Both methods failed. Check if the URL is correct and the workflow is 'Listening' if using a Test URL.");
+        } else if (postOk) {
+            console.log("\n✅ POST is working! Your backend Should be able to trigger the workflow now.");
         }
+    } catch (outerError) {
+        console.error(`❌ CRITICAL ERROR: ${outerError.message}`);
     }
     console.log("-----------------------------");
 }

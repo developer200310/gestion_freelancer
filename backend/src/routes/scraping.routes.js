@@ -70,7 +70,16 @@ router.get("/stats", auth, async (req, res) => {
 router.post("/trigger", auth, async (req, res) => {
   try {
     const { city, keyword } = req.body;
-    const n8nWebhookUrl = `${(process.env.WEBHOOK_URL || "").trim()}/webhook/scraping`;
+    let n8nWebhookUrl = (process.env.WEBHOOK_URL || "").trim();
+
+    // Simplest logic: If it's a full URL, use it as is. 
+    // This allows the user to paste EXACTLY what n8n gives them.
+    if (n8nWebhookUrl.startsWith('http')) {
+      // Use as is
+    } else if (n8nWebhookUrl) {
+      // Fallback for old style base URLs
+      n8nWebhookUrl = n8nWebhookUrl.replace(/\/$/, '') + '/webhook/scraping';
+    }
 
     console.log(`Triggering n8n workflow for city: ${city}, keyword: ${keyword} at ${n8nWebhookUrl}`);
 
@@ -84,7 +93,8 @@ router.post("/trigger", auth, async (req, res) => {
         keyword: keyword || "coworking space",
         businessType: keyword || "coworking space",
         country: "Morocco",
-        userEmail: req.user.email
+        userEmail: req.user.email,
+        serpapiKey: process.env.SERPAPI_KEY
       }),
     });
 
@@ -108,9 +118,19 @@ router.post("/trigger", auth, async (req, res) => {
     });
   } catch (error) {
     console.error("Scraping error:", error.message);
+
+    let userMessage = "Failed to connect to n8n. Please ensure n8n is running and accessible.";
+
+    if (error.message.includes('status: 404')) {
+      userMessage = "n8n returned 404 (Not Found). If using a Test URL, you MUST click 'Execute Workflow' in n8n BEFORE clicking the button here.";
+    } else if (error.message.includes('status: 401')) {
+      userMessage = "n8n returned 401 (Unauthorized). Please check your n8n credentials or API keys.";
+    }
+
     res.status(500).json({
       success: false,
-      message: "Failed to connect to n8n. Please ensure n8n is running and accessible."
+      message: userMessage,
+      error: error.message
     });
   }
 });
