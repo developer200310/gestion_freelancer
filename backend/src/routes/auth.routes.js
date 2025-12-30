@@ -9,12 +9,12 @@ router.post("/register", async (req, res) => {
         const { username, email, password } = req.body;
         const hash = await bcrypt.hash(password, 10);
 
-        const [result] = await db.query(
-            "INSERT INTO users (username, email, password) VALUES (?, ?, ?)",
+        const result = await db.query(
+            "INSERT INTO users (name, email, password) VALUES ($1, $2, $3) RETURNING id",
             [username, email, hash]
         );
 
-        const user = { id: result.insertId, username, email };
+        const user = { id: result.rows[0].id, username, email };
         const token = jwt.sign({ id: user.id }, process.env.JWT_SECRET);
 
         res.cookie("token", token, {
@@ -26,7 +26,7 @@ router.post("/register", async (req, res) => {
 
         res.json({ success: true, user });
     } catch (error) {
-        if (error.code === 'ER_DUP_ENTRY') {
+        if (error.code === '23505') { // PostgreSQL duplicate key error code
             return res.status(400).json({ success: false, message: "This email is already registered. Please login instead." });
         }
         res.status(500).json({ success: false, message: "Registration failed. Please try again." });
@@ -35,8 +35,8 @@ router.post("/register", async (req, res) => {
 
 router.post("/login", async (req, res) => {
     const { email, password } = req.body;
-    const [users] = await db.query("SELECT * FROM users WHERE email=?", [email]);
-    const user = users[0];
+    const { rows } = await db.query("SELECT * FROM users WHERE email=$1", [email]);
+    const user = rows[0];
 
     if (!user || !(await bcrypt.compare(password, user.password))) {
         return res.status(401).json({ success: false, message: "Invalid credentials" });
@@ -53,7 +53,7 @@ router.post("/login", async (req, res) => {
         maxAge: 30 * 24 * 60 * 60 * 1000 // 30 days
     });
 
-    res.json({ success: true,token, user: userWithoutPassword });
+    res.json({ success: true, token, user: userWithoutPassword });
 });
 
 router.post("/logout", (req, res) => {
@@ -62,8 +62,8 @@ router.post("/logout", (req, res) => {
 });
 
 router.get("/me", require("../middleware/auth.middleware"), async (req, res) => {
-    const [users] = await db.query("SELECT id, username, email, created_at FROM users WHERE id=?", [req.user.id]);
-    res.json({ success: true, user: users[0] });
+    const { rows } = await db.query("SELECT id, name as username, email, created_at FROM users WHERE id=$1", [req.user.id]);
+    res.json({ success: true, user: rows[0] });
 });
 
 module.exports = router;

@@ -26,14 +26,14 @@ CREATE TABLE IF NOT EXISTS freelancers (
 -- Scraped Places table
 CREATE TABLE IF NOT EXISTS scraped_places (
     id SERIAL PRIMARY KEY,
-    business_name VARCHAR(255),
+    name VARCHAR(255) UNIQUE, -- Added UNIQUE for ON CONFLICT
     address TEXT,
     rating NUMERIC,
     phone VARCHAR(50),
-    website TEXT,
+    url TEXT, -- Renamed to url to match routes
     city VARCHAR(255),
     search_keyword VARCHAR(255),
-    reviews_count INTEGER,
+    reviews INTEGER, -- Renamed to reviews to match routes
     scraped_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 

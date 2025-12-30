@@ -17,27 +17,33 @@ router.get("/", async (req, res) => {
         const params = [];
 
         if (search) {
-            conditions.push("name LIKE ?");
             params.push(`%${search}%`);
+            conditions.push(`name ILIKE $${params.length}`); // Postgres ILIKE for case-insensitive
         }
 
         if (status) {
-            conditions.push("status = ?");
             params.push(status);
+            conditions.push(`status = $${params.length}`);
         }
 
         const whereClause = conditions.length
             ? `WHERE ${conditions.join(" AND ")}`
             : "";
 
+        // PostgreSQL needs explicit numbering for LIMIT and OFFSET too
+        params.push(limit);
+        const limitIndex = params.length;
+        params.push(offset);
+        const offsetIndex = params.length;
+
         const dataQuery = `
             SELECT *
             FROM freelancers
             ${whereClause}
-            LIMIT ? OFFSET ?
+            LIMIT $${limitIndex} OFFSET $${offsetIndex}
         `;
 
-        const [data] = await db.query(dataQuery, [...params, limit, offset]);
+        const { rows: data } = await db.query(dataQuery, params);
 
         const countQuery = `
             SELECT COUNT(*) AS total
@@ -45,9 +51,11 @@ router.get("/", async (req, res) => {
             ${whereClause}
         `;
 
-        const [countResult] = await db.query(countQuery, params);
+        // We need to use only the filtering params for count, not limit/offset
+        const countParams = params.slice(0, conditions.length);
+        const { rows: countRows } = await db.query(countQuery, countParams);
 
-        const total = countResult[0].total;
+        const total = parseInt(countRows[0].total);
 
         res.json({
             success: true,
@@ -67,9 +75,9 @@ router.get("/", async (req, res) => {
 
 router.get("/:id", async (req, res) => {
     try {
-        const [data] = await db.query("SELECT * FROM freelancers WHERE id = ?", [req.params.id]);
-        if (data.length === 0) return res.status(404).json({ success: false, message: "Not found" });
-        res.json({ success: true, data: data[0] });
+        const { rows } = await db.query("SELECT * FROM freelancers WHERE id = $1", [req.params.id]);
+        if (rows.length === 0) return res.status(404).json({ success: false, message: "Not found" });
+        res.json({ success: true, data: rows[0] });
     } catch (error) {
         res.status(500).json({ success: false, message: error.message });
     }
@@ -81,7 +89,7 @@ router.post("/", auth, async (req, res) => {
         const { name, skill, rate, experience, city, status, photo } = req.body;
 
         await db.query(
-            "INSERT INTO freelancers (name, skill, rate, experience, city, status, photo, user_id) VALUES (?,?,?,?,?,?,?,?)",
+            "INSERT INTO freelancers (name, skill, rate, experience, city, status, photo, user_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",
             [name, skill, rate, experience, city, status, photo, req.user.id]
         );
 
@@ -96,25 +104,25 @@ router.put("/:id", auth, async (req, res) => {
         const { name, skill, rate, experience, city, status, photo } = req.body;
 
         // Check ownership
-        const [item] = await db.query("SELECT * FROM freelancers WHERE id = ?", [req.params.id]);
-        if (item.length === 0) return res.status(404).json({ success: false, message: "Not found" });
-        if (item[0].user_id !== req.user.id) return res.status(403).json({ success: false, message: "Unauthorized" });
+        const { rows: items } = await db.query("SELECT * FROM freelancers WHERE id = $1", [req.params.id]);
+        if (items.length === 0) return res.status(404).json({ success: false, message: "Not found" });
+        if (items[0].user_id !== req.user.id) return res.status(403).json({ success: false, message: "Unauthorized" });
 
         // Build dynamic update query
         let fields = [];
         let params = [];
-        if (name) { fields.push("name=?"); params.push(name); }
-        if (skill) { fields.push("skill=?"); params.push(skill); }
-        if (rate) { fields.push("rate=?"); params.push(rate); }
-        if (experience) { fields.push("experience=?"); params.push(experience); }
-        if (city) { fields.push("city=?"); params.push(city); }
-        if (status) { fields.push("status=?"); params.push(status); }
-        if (photo) { fields.push("photo=?"); params.push(photo); }
+        if (name) { params.push(name); fields.push(`name=$${params.length}`); }
+        if (skill) { params.push(skill); fields.push(`skill=$${params.length}`); }
+        if (rate) { params.push(rate); fields.push(`rate=$${params.length}`); }
+        if (experience) { params.push(experience); fields.push(`experience=$${params.length}`); }
+        if (city) { params.push(city); fields.push(`city=$${params.length}`); }
+        if (status) { params.push(status); fields.push(`status=$${params.length}`); }
+        if (photo) { params.push(photo); fields.push(`photo=$${params.length}`); }
 
         if (fields.length === 0) return res.json({ success: true }); // Nothing to update
 
         params.push(req.params.id);
-        await db.query(`UPDATE freelancers SET ${fields.join(", ")} WHERE id = ?`, params);
+        await db.query(`UPDATE freelancers SET ${fields.join(", ")} WHERE id = $${params.length}`, params);
 
         res.json({ success: true });
     } catch (error) {
@@ -124,11 +132,11 @@ router.put("/:id", auth, async (req, res) => {
 
 router.delete("/:id", auth, async (req, res) => {
     try {
-        const result = await db.query(
-            "DELETE FROM freelancers WHERE id=? AND user_id=?",
+        const { rowCount } = await db.query(
+            "DELETE FROM freelancers WHERE id=$1 AND user_id=$2",
             [req.params.id, req.user.id]
         );
-        if (result[0].affectedRows === 0) return res.status(403).json({ success: false, message: "Unauthorized or not found" });
+        if (rowCount === 0) return res.status(403).json({ success: false, message: "Unauthorized or not found" });
         res.json({ success: true });
     } catch (error) {
         res.status(500).json({ success: false, message: error.message });
