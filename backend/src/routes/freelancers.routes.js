@@ -6,59 +6,64 @@ const db = require("../config/db");
 // Public routes
 router.get("/", async (req, res) => {
     try {
-        const { page = 1, limit = 6, search = "", status = "" } = req.query;
+        const page = Number(req.query.page) || 1;
+        const limit = Number(req.query.limit) || 6;
+        const search = req.query.search?.trim();
+        const status = req.query.status?.trim();
+
         const offset = (page - 1) * limit;
 
-        let query = "SELECT * FROM freelancers WHERE 1=1";
+        const conditions = [];
         const params = [];
 
         if (search) {
-            query += " AND (name LIKE ? OR skill LIKE ? OR city LIKE ?)";
-            params.push(`%${search}%`, `%${search}%`, `%${search}%`);
+            conditions.push("name LIKE ?");
+            params.push(`%${search}%`);
         }
 
         if (status) {
-            query += " AND status = ?";
+            conditions.push("status = ?");
             params.push(status);
         }
 
-        // specific sort or default? adhering to simple for now, maybe created_at desc
-        query += " LIMIT ? OFFSET ?";
-        params.push(parseInt(limit), parseInt(offset));
+        const whereClause = conditions.length
+            ? `WHERE ${conditions.join(" AND ")}`
+            : "";
 
-        const [data] = await db.query(query, params);
+        const dataQuery = `
+            SELECT *
+            FROM freelancers
+            ${whereClause}
+            LIMIT ? OFFSET ?
+        `;
 
-        // Count total for pagination
-        let countQuery = "SELECT COUNT(*) as total FROM freelancers WHERE 1=1";
-        const countParams = [];
+        const [data] = await db.query(dataQuery, [...params, limit, offset]);
 
-        if (search) {
-            countQuery += " AND (name LIKE ? OR skill LIKE ? OR city LIKE ?)";
-            countParams.push(`%${search}%`, `%${search}%`, `%${search}%`);
-        }
+        const countQuery = `
+            SELECT COUNT(*) AS total
+            FROM freelancers
+            ${whereClause}
+        `;
 
-        if (status) {
-            countQuery += " AND status = ?";
-            countParams.push(status);
-        }
+        const [countResult] = await db.query(countQuery, params);
 
-        const [countResult] = await db.query(countQuery, countParams);
         const total = countResult[0].total;
 
         res.json({
             success: true,
             data,
             pagination: {
-                page: parseInt(page),
-                limit: parseInt(limit),
+                page,
+                limit,
                 total,
-                totalPages: Math.ceil(total / limit)
-            }
+                totalPages: Math.ceil(total / limit),
+            },
         });
     } catch (error) {
         res.status(500).json({ success: false, message: error.message });
     }
 });
+
 
 router.get("/:id", async (req, res) => {
     try {

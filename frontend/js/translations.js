@@ -11,7 +11,7 @@ const translations = {
         nav_logout: "Logout",
 
         // Dashboard
-        search_placeholder: "Search by name, skill, city...",
+        search_placeholder: "Search by name...",
         filter_all: "All Statuses",
         filter_available: "Available",
         filter_busy: "Busy",
@@ -87,7 +87,7 @@ const translations = {
         nav_logout: "Déconnexion",
 
         // Dashboard
-        search_placeholder: "Rechercher par nom, compétence, ville...",
+        search_placeholder: "Rechercher par nom...",
         filter_all: "Tous les Statuts",
         filter_available: "Disponible",
         filter_busy: "Occupé",
