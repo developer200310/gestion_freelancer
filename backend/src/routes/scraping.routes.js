@@ -169,30 +169,20 @@ router.post("/save", async (req, res) => {
 
       try {
         await db.query(
-          `INSERT INTO scraped_places (business_name, address, phone, rating, url, city) 
+          `INSERT INTO scraped_places (business_name, address, phone, rating, website, city) 
            VALUES ($1, $2, $3, $4, $5, $6) 
            ON CONFLICT (business_name) DO UPDATE SET 
               rating = EXCLUDED.rating, 
-              url = EXCLUDED.url, 
+              website = EXCLUDED.website, 
               phone = EXCLUDED.phone`,
-          [name, item.address, phone, rating, url, city]
-        );
-        successCount++;
-      } catch (err) {
-        console.error(`Failed to insert item ${name}:`, err.message);
-        errors.push({ name, error: err.message });
-      }
-    }
-
-    res.json({
-      success: true,
-      message: `Processed ${results.length} items. Saved: ${successCount}, Failed: ${errors.length}`,
-      details: errors.length > 0 ? errors : undefined
-    });
-  } catch (error) {
-    console.error("Error saving scraped data:", error.message);
-    res.status(500).json({ success: false, message: error.message });
-  }
-});
+          success: true,
+          message: `Processed ${results.length} items. Saved: ${successCount}, Failed: ${errors.length}`,
+          details: errors.length > 0 ? errors : undefined
+      });
+    } catch (error) {
+  console.error("Error saving scraped data:", error.message);
+  res.status(500).json({ success: false, message: error.message });
+}
+  });
 
 module.exports = router;
