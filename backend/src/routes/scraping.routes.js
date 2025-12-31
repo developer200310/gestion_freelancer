@@ -168,6 +168,17 @@ router.post("/save", async (req, res) => {
       }
 
       try {
+        // Check if item already exists to prevent duplicates
+        const existing = await db.query(
+          `SELECT id FROM scraped_places WHERE business_name = $1 LIMIT 1`,
+          [name]
+        );
+
+        if (existing.rows.length > 0) {
+          console.log(`Skipping duplicate: ${name}`);
+          continue; // Skip if already exists
+        }
+
         await db.query(
           `INSERT INTO scraped_places (business_name, address, phone, rating, website, city) 
            VALUES ($1, $2, $3, $4, $5, $6)`,
