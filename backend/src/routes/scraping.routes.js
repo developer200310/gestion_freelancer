@@ -149,7 +149,8 @@ router.post("/save", async (req, res) => {
         keys: req.body ? Object.keys(req.body) : [],
         type: typeof req.body,
         isArray: Array.isArray(req.body),
-        sample: req.body ? JSON.stringify(req.body).substring(0, 500) : "null"
+        sample: req.body ? JSON.stringify(req.body).substring(0, 500) : "null",
+        contentType: req.headers['content-type']
       };
       console.error("Invalid format info:", debugInfo);
       return res.status(400).json({
