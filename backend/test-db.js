@@ -1,15 +1,25 @@
 const { Pool } = require('pg');
 require('dotenv').config();
 
+const connectionString = process.argv[2] || process.env.DATABASE_URL;
+
+if (!connectionString) {
+    console.error("❌ Error: No connection string provided.");
+    console.error("Usage: node test-db.js \"postgres://...\"");
+    process.exit(1);
+}
+
 const pool = new Pool({
-    connectionString: process.env.DATABASE_URL,
+    connectionString: connectionString,
     ssl: {
         rejectUnauthorized: false
     }
 });
 
 async function testConnection() {
-    console.log("Testing connection to:", process.env.DATABASE_URL.split('@')[1]);
+    // Hide password for logging
+    const maskedUrl = connectionString.replace(/:([^:@]+)@/, ':****@');
+    console.log("Testing connection to:", maskedUrl);
     try {
         const client = await pool.connect();
         console.log("✅ Successfully connected to PostgreSQL!");
