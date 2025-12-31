@@ -20,7 +20,7 @@
     /* Gray 900 */
     --text-muted: #6b7280;
     /* Gray 500 */
-    --border-color: rgba(255, 255, 255, 0.5);
+    --border-color: rgba(255, 255, 255, 0.52);
 
     /* Effects */
     --glass-blur: blur(12px);
