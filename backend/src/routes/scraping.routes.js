@@ -145,7 +145,12 @@ router.post("/save", async (req, res) => {
     }
 
     if (!results || !Array.isArray(results)) {
-      return res.status(400).json({ success: false, message: "Invalid format." });
+      console.error("Invalid format received. req.body attributes:", Object.keys(req.body));
+      console.error("req.body type:", typeof req.body);
+      if (typeof req.body === 'object') {
+        console.error("req.body stringified snippet:", JSON.stringify(req.body).substring(0, 200));
+      }
+      return res.status(400).json({ success: false, message: "Invalid format.", received: typeof req.body });
     }
 
     console.log(`Received ${results.length} scraped items from n8n.`);
