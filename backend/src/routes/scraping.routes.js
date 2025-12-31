@@ -169,14 +169,13 @@ router.post("/save", async (req, res) => {
 
       try {
         await db.query(
-          `INSERT INTO scraped_places (business_name, address, phone, rating, reviews, url, city) 
-           VALUES ($1, $2, $3, $4, $5, $6, $7) 
+          `INSERT INTO scraped_places (business_name, address, phone, rating, url, city) 
+           VALUES ($1, $2, $3, $4, $5, $6) 
            ON CONFLICT (business_name) DO UPDATE SET 
               rating = EXCLUDED.rating, 
-              reviews = EXCLUDED.reviews, 
               url = EXCLUDED.url, 
               phone = EXCLUDED.phone`,
-          [name, item.address, phone, rating, reviews, url, city]
+          [name, item.address, phone, rating, url, city]
         );
         successCount++;
       } catch (err) {
