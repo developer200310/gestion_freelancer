@@ -30,7 +30,7 @@ router.post("/register", async (req, res) => {
             return res.status(400).json({ success: false, message: "This email is already registered. Please login instead." });
         }
         console.error("Register Error:", error);
-        res.status(500).json({ success: false, message: "Registration failed: " + error.message });
+        res.status(500).json({ success: false, message: "DB_ERROR_V2: " + error.message });
     }
 });
 
