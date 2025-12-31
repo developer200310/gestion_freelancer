@@ -145,20 +145,7 @@ router.post("/save", async (req, res) => {
     }
 
     if (!results || !Array.isArray(results)) {
-      const debugInfo = {
-        keys: req.body ? Object.keys(req.body) : [],
-        type: typeof req.body,
-        isArray: Array.isArray(req.body),
-        sample: req.body ? JSON.stringify(req.body).substring(0, 500) : "null",
-        contentType: req.headers['content-type'],
-        contentLength: req.headers['content-length']
-      };
-      console.error("Invalid format info:", debugInfo);
-      return res.status(400).json({
-        success: false,
-        message: "Invalid format.",
-        debug: debugInfo
-      });
+      return res.status(400).json({ success: false, message: "Invalid format." });
     }
 
     console.log(`Received ${results.length} scraped items from n8n.`);
@@ -174,16 +161,24 @@ router.post("/save", async (req, res) => {
 
       if (!name) continue;
 
-      await db.query(
-        `INSERT INTO scraped_places (name, address, phone, rating, reviews, url, city) 
-         VALUES ($1, $2, $3, $4, $5, $6, $7) 
-         ON CONFLICT (name) DO UPDATE SET 
-            rating = EXCLUDED.rating, 
-            reviews = EXCLUDED.reviews, 
-            url = EXCLUDED.url, 
-            phone = EXCLUDED.phone`,
-        [name, item.address, phone, rating, reviews, url, city]
-      );
+      if (!name) continue;
+
+      // Try/catch for individual row errors to avoid failing the whole batch
+      try {
+        await db.query(
+          `INSERT INTO scraped_places (business_name, address, phone, rating, reviews, url, city) 
+           VALUES ($1, $2, $3, $4, $5, $6, $7) 
+           ON CONFLICT (business_name) DO UPDATE SET 
+              rating = EXCLUDED.rating, 
+              reviews = EXCLUDED.reviews, 
+              url = EXCLUDED.url, 
+              phone = EXCLUDED.phone`,
+          [name, item.address, phone, rating, reviews, url, city]
+        );
+      } catch (err) {
+        console.error(`Failed to insert item ${name}:`, err.message);
+        // Continue to next item
+      }
     }
 
     res.json({ success: true, message: "Data saved successfully" });
