@@ -1,46 +1,60 @@
 {
     "version": 2,
-    "cleanUrls": true,
-    "rewrites": [
+    "builds": [
         {
-            "source": "/api/(.*)",
-            "destination": "/index.js"
+            "src": "api/index.js",
+            "use": "@vercel/node",
+            "config": {
+                "includeFiles": [
+                    "backend/**"
+                ]
+            }
         },
         {
-            "source": "/register",
-            "destination": "/frontend/register.html"
+            "src": "frontend/**",
+            "use": "@vercel/static"
+        }
+    ],
+    "routes": [
+        {
+            "src": "/api/(.*)",
+            "dest": "/api/index.js"
         },
         {
-            "source": "/login",
-            "destination": "/frontend/login.html"
+            "src": "/register",
+            "dest": "/frontend/register.html"
         },
         {
-            "source": "/home",
-            "destination": "/frontend/home.html"
+            "src": "/login",
+            "dest": "/frontend/login.html"
         },
         {
-            "source": "/scraping",
-            "destination": "/frontend/scraping.html"
+            "src": "/home",
+            "dest": "/frontend/home.html"
         },
         {
-            "source": "/statistics",
-            "destination": "/frontend/statistics.html"
+            "src": "/scraping",
+            "dest": "/frontend/scraping.html"
         },
         {
-            "source": "/about",
-            "destination": "/frontend/about.html"
+            "src": "/statistics",
+            "dest": "/frontend/statistics.html"
         },
         {
-            "source": "/favorites",
-            "destination": "/frontend/favorites.html"
+            "src": "/about",
+            "dest": "/frontend/about.html"
         },
         {
-            "source": "/(css|js|images|assets)/(.*)",
-            "destination": "/frontend/$1/$2"
+            "src": "/favorites",
+            "dest": "/frontend/favorites.html"
         },
         {
-            "source": "/(.*)",
-            "destination": "/frontend/index.html"
+            "src": "/(css|js|images|assets)/(.*)",
+            "dest": "/frontend/$1/$2"
+        },
+        {
+            "src": "/(.*)",
+            "dest": "/frontend/index.html"
         }
     ]
 }
