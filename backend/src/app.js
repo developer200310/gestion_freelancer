@@ -2,12 +2,13 @@ const express = require("express");
 const cors = require("cors");
 const cookieParser = require("cookie-parser");
 
+const app = express();
+
 // Serve static files
 const path = require("path");
 app.use(express.static(path.join(__dirname, "../../frontend")));
 require("dotenv").config();
 
-const app = express();
 app.use(cors({
     origin: true,
     credentials: true

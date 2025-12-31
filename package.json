@@ -1,6 +1,7 @@
 {
     "name": "freelancer-management-root",
     "version": "1.0.0",
+    "main": "api/index.js",
     "description": "Root package.json for Vercel deployment",
     "dependencies": {
         "bcryptjs": "^2.4.3",
