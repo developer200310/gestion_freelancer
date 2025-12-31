@@ -33,9 +33,9 @@ async function hashParameters() {
         }
 
         client.release();
-        console.log("🎉 All done!");
+        console.log("All done!");
     } catch (err) {
-        console.error("❌ Error:", err);
+        console.error("Error:", err);
     } finally {
         await pool.end();
     }
