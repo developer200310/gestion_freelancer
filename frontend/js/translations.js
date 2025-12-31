@@ -73,7 +73,8 @@ const translations = {
         // Favorites
         no_favorites: "No favorites yet.",
         remove: "Remove",
-        removed_fav: "Removed from favorites"
+        removed_fav: "Removed from favorites",
+        no_freelancers: "No freelancers found."
     },
     fr: {
         // Navbar
@@ -149,7 +150,8 @@ const translations = {
         // Favorites
         no_favorites: "Aucun favori pour le moment.",
         remove: "Supprimer",
-        removed_fav: "Retiré des favoris"
+        removed_fav: "Retiré des favoris",
+        no_freelancers: "Aucun freelance trouvé."
     }
 };
 
