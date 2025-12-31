@@ -1,13 +1,46 @@
 {
     "version": 2,
+    "cleanUrls": true,
     "rewrites": [
         {
             "source": "/api/(.*)",
             "destination": "/api/index.js"
         },
         {
+            "source": "/register",
+            "destination": "/frontend/register.html"
+        },
+        {
+            "source": "/login",
+            "destination": "/frontend/login.html"
+        },
+        {
+            "source": "/home",
+            "destination": "/frontend/home.html"
+        },
+        {
+            "source": "/scraping",
+            "destination": "/frontend/scraping.html"
+        },
+        {
+            "source": "/statistics",
+            "destination": "/frontend/statistics.html"
+        },
+        {
+            "source": "/about",
+            "destination": "/frontend/about.html"
+        },
+        {
+            "source": "/favorites",
+            "destination": "/frontend/favorites.html"
+        },
+        {
+            "source": "/(css|js|images|assets)/(.*)",
+            "destination": "/frontend/$1/$2"
+        },
+        {
             "source": "/(.*)",
-            "destination": "/frontend/$1"
+            "destination": "/frontend/index.html"
         }
     ]
 }
