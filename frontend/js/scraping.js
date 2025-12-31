@@ -72,7 +72,7 @@ function pollForData(retries, interval) {
 function renderTable(data) {
     TABLE.innerHTML = "";
     if (!data || !data.length) {
-        TABLE.innerHTML = "<tr><td colspan='5' style='padding:2rem; text-align:center; color: var(--text-muted)'>No data found. Wait 10-20 seconds after scraping.</td></tr>";
+        TABLE.innerHTML = `<tr><td colspan='5' style='padding:2rem; text-align:center; color: var(--text-muted)'>${i18n.t('no_data') || "No data found. Wait 10-20 seconds after scraping."}</td></tr>`;
         return;
     }
     data.forEach(item => {

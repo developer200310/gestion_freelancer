@@ -74,7 +74,8 @@ const translations = {
         no_favorites: "No favorites yet.",
         remove: "Remove",
         removed_fav: "Removed from favorites",
-        no_freelancers: "No freelancers found."
+        no_freelancers: "No freelancers found.",
+        no_data: "No data found. Wait 10-20 seconds after scraping."
     },
     fr: {
         // Navbar
@@ -151,7 +152,8 @@ const translations = {
         no_favorites: "Aucun favori pour le moment.",
         remove: "Supprimer",
         removed_fav: "Retiré des favoris",
-        no_freelancers: "Aucun freelance trouvé."
+        no_freelancers: "Aucun freelance trouvé.",
+        no_data: "Aucune donnée trouvée. Attendez 10-20 secondes après le scrapage."
     }
 };
 
