@@ -150,6 +150,9 @@ router.post("/save", async (req, res) => {
 
     console.log(`Received ${results.length} scraped items from n8n.`);
 
+    let successCount = 0;
+    let errors = [];
+
     for (const item of results) {
       const name = item.business_name || item.title || item.name;
       const url = item.website || item.link || item.url;
@@ -159,11 +162,11 @@ router.post("/save", async (req, res) => {
       let city = item.city || "Unknown";
       const phone = item.phone || item.phone_number || null;
 
-      if (!name) continue;
+      if (!name) {
+        console.warn("Skipping item with no name:", item);
+        continue;
+      }
 
-      if (!name) continue;
-
-      // Try/catch for individual row errors to avoid failing the whole batch
       try {
         await db.query(
           `INSERT INTO scraped_places (business_name, address, phone, rating, reviews, url, city) 
@@ -175,13 +178,18 @@ router.post("/save", async (req, res) => {
               phone = EXCLUDED.phone`,
           [name, item.address, phone, rating, reviews, url, city]
         );
+        successCount++;
       } catch (err) {
         console.error(`Failed to insert item ${name}:`, err.message);
-        // Continue to next item
+        errors.push({ name, error: err.message });
       }
     }
 
-    res.json({ success: true, message: "Data saved successfully" });
+    res.json({
+      success: true,
+      message: `Processed ${results.length} items. Saved: ${successCount}, Failed: ${errors.length}`,
+      details: errors.length > 0 ? errors : undefined
+    });
   } catch (error) {
     console.error("Error saving scraped data:", error.message);
     res.status(500).json({ success: false, message: error.message });
