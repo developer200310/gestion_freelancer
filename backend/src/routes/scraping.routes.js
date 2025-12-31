@@ -136,6 +136,14 @@ router.post("/save", async (req, res) => {
       try { results = JSON.parse(results); } catch (e) { }
     }
 
+    // Fallback: If req.body is an object with numeric keys (array-like) or just values are the items
+    if ((!results || !Array.isArray(results)) && req.body && typeof req.body === 'object') {
+      const potentialItems = Object.values(req.body);
+      if (potentialItems.length > 0 && (potentialItems[0].business_name || potentialItems[0].name)) {
+        results = potentialItems;
+      }
+    }
+
     if (!results || !Array.isArray(results)) {
       return res.status(400).json({ success: false, message: "Invalid format." });
     }
