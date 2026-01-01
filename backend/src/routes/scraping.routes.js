@@ -191,9 +191,9 @@ router.post("/save", async (req, res) => {
         }
 
         await db.query(
-          `INSERT INTO scraped_places (business_name, address, phone, rating, website, city) 
-           VALUES ($1, $2, $3, $4, $5, $6)`,
-          [name, item.address, phone, rating, url, city]
+          `INSERT INTO scraped_places (business_name, address, phone, rating, website, city, search_location) 
+           VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+          [name, item.address, phone, rating, url, city, item.search_location || null]
         );
         successCount++;
       } catch (err) {
