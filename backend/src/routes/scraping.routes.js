@@ -159,7 +159,18 @@ router.post("/save", async (req, res) => {
       const rating = item.rating || 0;
       const reviews = item.reviews || 0;
 
-      let city = item.city || "Unknown";
+      // Extract city from search_location if city field is not present
+      let city = item.city;
+      if (!city && item.search_location) {
+        // search_location format: "coworking space in Fes, Morocco"
+        // Extract city name (between "in" and comma)
+        const match = item.search_location.match(/in\s+([^,]+)/i);
+        if (match) {
+          city = match[1].trim();
+        }
+      }
+      if (!city) city = "Unknown";
+
       const phone = item.phone || item.phone_number || null;
 
       if (!name) {
