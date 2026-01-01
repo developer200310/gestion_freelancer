@@ -95,11 +95,11 @@ function renderTable(data) {
         }
 
         tr.innerHTML = `
-            <td style="padding:1rem; font-weight:500">${item.business_name || item.name || 'undefined'}</td>
-            <td style="padding:1rem">${item.address || '-'}</td>
-            <td style="padding:1rem">${item.phone || '-'}</td>
-            <td style="padding:1rem">⭐ ${item.rating || 'N/A'} <span style="color:var(--text-muted)">(${item.reviews || 0} reviews)</span></td>
-            <td style="padding:1rem">${displayCity}</td>
+            <td data-label="Name" style="padding:1rem; font-weight:500">${item.business_name || item.name || 'undefined'}</td>
+            <td data-label="Address" style="padding:1rem">${item.address || '-'}</td>
+            <td data-label="Phone" style="padding:1rem">${item.phone || '-'}</td>
+            <td data-label="Rating" style="padding:1rem">⭐ ${item.rating || 'N/A'} <span style="color:var(--text-muted)">(${item.reviews || 0} reviews)</span></td>
+            <td data-label="City" style="padding:1rem">${displayCity}</td>
         `;
         TABLE.appendChild(tr);
     });

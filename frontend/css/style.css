@@ -245,7 +245,7 @@ body {
 
 /* Buttons */
 .btn {
-    padding: 0.6rem 1.2rem;
+    padding: 0.75rem 1.5rem;
     border-radius: 0.75rem;
     font-weight: 600;
     cursor: pointer;
@@ -253,8 +253,10 @@ body {
     transition: var(--transition);
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
+    justify-content: center;
+    gap: 0.75rem;
     font-size: 0.95rem;
+    min-height: 44px;
 }
 
 .btn-primary {
@@ -305,11 +307,11 @@ body {
 
 .toolbar {
     margin-bottom: 1.5rem;
-    padding: 1rem;
+    padding: 1.5rem;
     border-radius: 1rem;
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: 1rem;
     align-items: stretch;
 }
 
@@ -364,7 +366,7 @@ body {
 
 .auth-card {
     width: 100%;
-    max-width: 420px;
+    max-width: 360px;
     padding: 2rem;
     border-radius: 1.5rem;
 }
@@ -378,8 +380,8 @@ body {
 
     .toolbar {
         flex-direction: row;
-        padding: 1.5rem;
-        gap: 1rem;
+        padding: 1.75rem;
+        gap: 1.25rem;
         align-items: center;
     }
 
@@ -449,11 +451,13 @@ body {
 }
 
 .card-footer {
-    padding: 1rem 1.5rem;
+    padding: 1.5rem;
     border-top: 1px solid var(--border-color);
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
 }
 
 /* Badges */
@@ -556,15 +560,17 @@ body {
     color: #212529;
     border: none;
     border-radius: 14px;
-    padding: 0.75rem 1.5rem;
+    padding: 0.85rem 1.75rem;
+    min-height: 44px;
 }
 
 #freelancerForm .btn-primary {
     background: #7c3aed;
     color: white;
     border-radius: 14px;
-    padding: 0.75rem 2rem;
+    padding: 0.85rem 2.25rem;
     box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+    min-height: 44px;
 }
 
 /* Dark mode adjustments for the specific form */
@@ -596,6 +602,7 @@ body {
     display: flex;
     gap: 1.25rem;
     width: 100%;
+    margin-top: 1.5rem;
 }
 
 .form-row>.form-group,
@@ -632,10 +639,86 @@ body {
     color: var(--primary);
 }
 
-.page-item.active {
-    background: var(--primary);
-    color: white;
-    border-color: var(--primary);
+#triggerBtn {
+    margin-top: 1.5rem;
+}
+
+/* Responsive Table Styles */
+.glass-effect[style*="overflow-x"] {
+    padding: 0;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+table thead {
+    background: rgba(139, 92, 246, 0.1);
+    border-bottom: 1px solid var(--border-color);
+}
+
+table th {
+    padding: 1rem;
+    text-align: left;
+    font-weight: 600;
+}
+
+table td {
+    padding: 1rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+/* Mobile Table - Stacked View */
+@media (max-width: 768px) {
+    table thead {
+        display: none;
+    }
+
+    table,
+    table tbody,
+    table tr,
+    table td {
+        display: block;
+        width: 100%;
+    }
+
+    table tr {
+        margin-bottom: 1.5rem;
+        border: 1px solid var(--border-color);
+        border-radius: 0.75rem;
+        padding: 1rem;
+        background: rgba(255, 255, 255, 0.02);
+    }
+
+    table td {
+        padding: 0.75rem 0;
+        text-align: left;
+        border: none;
+        word-break: break-word;
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+    table td::before {
+        content: attr(data-label);
+        font-weight: 600;
+        color: var(--text-muted);
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        min-width: 70px;
+        flex-shrink: 0;
+    }
+
+    table td:first-child {
+        padding-top: 0;
+    }
+
+    table td:last-child {
+        padding-bottom: 0;
+    }
 }
 
 /* Auth Layout */
@@ -648,7 +731,7 @@ body {
 
 .auth-card {
     width: 100%;
-    max-width: 400px;
+    max-width: 360px;
     padding: 2.5rem;
     border-radius: 1.5rem;
 }
@@ -849,11 +932,13 @@ body {
 
 .confirm-actions {
     display: flex;
-    gap: 1rem;
+    gap: 1.25rem;
     justify-content: center;
+    flex-wrap: wrap;
 }
 
 .confirm-actions .btn {
-    padding: 0.8rem 2rem;
+    padding: 0.85rem 2.25rem;
     border-radius: 12px;
+    min-height: 44px;
 }
