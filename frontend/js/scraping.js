@@ -78,12 +78,28 @@ function renderTable(data) {
     data.forEach(item => {
         const tr = document.createElement("tr");
         tr.style.borderBottom = "1px solid var(--border-color)";
+
+        // Extract city from search_location if available
+        let displayCity = item.city;
+        if (item.search_location) {
+            // Try to extract city from "keyword in City, Country" format
+            const match = item.search_location.match(/in\s+([^,]+)/i);
+            if (match) {
+                displayCity = match[1].trim();
+            } else {
+                displayCity = item.search_location; // Show full search_location if can't extract
+            }
+        }
+        if (!displayCity || displayCity === 'Unknown') {
+            displayCity = item.search_location || 'Unknown';
+        }
+
         tr.innerHTML = `
-            <td style="padding:1rem; font-weight:500">${item.name}</td>
+            <td style="padding:1rem; font-weight:500">${item.business_name || item.name || 'undefined'}</td>
             <td style="padding:1rem">${item.address || '-'}</td>
             <td style="padding:1rem">${item.phone || '-'}</td>
             <td style="padding:1rem">⭐ ${item.rating || 'N/A'} <span style="color:var(--text-muted)">(${item.reviews || 0} reviews)</span></td>
-            <td style="padding:1rem">${item.city}</td>
+            <td style="padding:1rem">${displayCity}</td>
         `;
         TABLE.appendChild(tr);
     });

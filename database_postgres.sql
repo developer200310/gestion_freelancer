@@ -26,7 +26,7 @@ CREATE TABLE IF NOT EXISTS freelancers (
 -- Scraped Places table
 CREATE TABLE IF NOT EXISTS scraped_places (
     id SERIAL PRIMARY KEY,
-    name VARCHAR(255) UNIQUE, -- Added UNIQUE for ON CONFLICT
+    business_name VARCHAR(255) UNIQUE, -- Changed from 'name' to match backend
     address TEXT,
     rating NUMERIC,
     phone VARCHAR(50),
