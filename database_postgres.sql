@@ -33,6 +33,7 @@ CREATE TABLE IF NOT EXISTS scraped_places (
     url TEXT, -- Renamed to url to match routes
     city VARCHAR(255),
     search_keyword VARCHAR(255),
+    search_location VARCHAR(500), -- Added to store full search context
     reviews INTEGER, -- Renamed to reviews to match routes
     scraped_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
