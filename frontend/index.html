@@ -112,7 +112,20 @@
 
     <script src="js/auth.js"></script>
     <script src="js/freelancers.js"></script>
+    <script src="js/chatbot.js"></script>
+
+    <!-- Chatbot Widget -->
+    <div id="chatbot-widget-container"></div>
+
     <script>
+        // Load chatbot widget HTML
+        fetch('chatbot-widget.html')
+            .then(response => response.text())
+            .then(html => {
+                document.getElementById('chatbot-widget-container').innerHTML = html;
+            })
+            .catch(error => console.error('Error loading chatbot widget:', error));
+
         // Init logic
         loadFreelancers();
     </script>

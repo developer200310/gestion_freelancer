@@ -1,0 +1,32 @@
+<!-- Chat Bot Widget -->
+<div id="chatbotContainer" class="chatbot-container">
+    <div class="chatbot-header">
+        <h3 id="chatbotTitle">Chat Assistant</h3>
+        <button id="chatbotToggle" class="chatbot-toggle" onclick="toggleChatbot()">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+
+    <div id="chatHistory" class="chat-history glass-effect">
+        <!-- Messages will be injected here -->
+    </div>
+
+    <div class="chat-input-area">
+        <div class="user-info" id="userGreeting">
+            <!-- User greeting will be shown here -->
+        </div>
+        <div class="chat-input-wrapper">
+            <input type="text" id="chatInput" class="chat-input" placeholder="Type your message..."
+                onkeypress="handleChatInputKeypress(event)">
+            <button id="chatSendBtn" class="chat-send-btn" onclick="sendChatMessage()">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Floating Chat Button (when minimized) -->
+<button id="chatbotButton" class="chatbot-button" onclick="toggleChatbot()" title="Open Chat">
+    <i class="fas fa-comments"></i>
+    <span class="chat-notification" id="chatNotification">1</span>
+</button>

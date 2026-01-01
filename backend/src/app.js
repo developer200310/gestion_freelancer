@@ -25,6 +25,7 @@ app.use("/api/auth", require("./routes/auth.routes"));
 app.use("/api/freelancers", require("./routes/freelancers.routes"));
 app.use("/api/favorites", require("./routes/favorites.routes"));
 app.use("/api/scraping", require("./routes/scraping.routes"));
+app.use("/api/chatbot", require("./routes/chatbot.routes"));
 
 
 module.exports = app;
