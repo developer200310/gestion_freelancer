@@ -3,6 +3,57 @@ const router = express.Router();
 const auth = require("../middleware/auth.middleware");
 const db = require("../config/db");
 
+// Get all freelancer names (for chatbot suggestions)
+router.get("/suggestions/names", async (req, res) => {
+    try {
+        const { rows } = await db.query(
+            "SELECT DISTINCT id, name, skill, city FROM freelancers ORDER BY name ASC"
+        );
+        res.json({
+            success: true,
+            names: rows.map(r => ({
+                id: r.id,
+                name: r.name,
+                skill: r.skill,
+                city: r.city
+            }))
+        });
+    } catch (error) {
+        res.status(500).json({ success: false, message: error.message });
+    }
+});
+
+// Search freelancer by name (for chatbot verification)
+router.get("/search/byname", async (req, res) => {
+    try {
+        const searchName = req.query.name?.trim();
+        if (!searchName) {
+            return res.json({ success: true, found: false, message: "Please provide a name" });
+        }
+
+        const { rows } = await db.query(
+            "SELECT id, name, skill, rate, experience, city, status FROM freelancers WHERE LOWER(name) = LOWER($1)",
+            [searchName]
+        );
+
+        if (rows.length === 0) {
+            return res.json({
+                success: true,
+                found: false,
+                message: `No freelancer named "${searchName}" found in our database.`
+            });
+        }
+
+        res.json({
+            success: true,
+            found: true,
+            freelancer: rows[0]
+        });
+    } catch (error) {
+        res.status(500).json({ success: false, message: error.message });
+    }
+});
+
 // Public routes
 router.get("/", async (req, res) => {
     try {

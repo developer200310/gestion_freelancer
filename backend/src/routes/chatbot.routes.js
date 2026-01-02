@@ -77,35 +77,52 @@ router.post("/send", async (req, res) => {
         );
 
         // Send to n8n webhook
-        const n8nResponse = await fetch(
-            process.env.N8N_CHATBOT_WEBHOOK || "http://localhost:5678/webhook/chatbot",
-            {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    userId,
-                    userName,
-                    message: userMessage
-                })
-            }
-        );
+        const webhookUrl = process.env.N8N_CHATBOT_WEBHOOK || "http://localhost:5678/webhook/chatbot";
+        console.log("Sending to n8n webhook:", webhookUrl);
+
+        const n8nResponse = await fetch(webhookUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                userId,
+                userName,
+                message: userMessage
+            }),
+            timeout: 30000
+        });
+
+        if (!n8nResponse.ok) {
+            throw new Error(`n8n webhook returned status ${n8nResponse.status}: ${n8nResponse.statusText}`);
+        }
 
         const botResponse = await n8nResponse.json();
+        console.log("n8n response:", botResponse);
+
+        const reply = botResponse.message || botResponse.text || botResponse.output || "I'm processing your request...";
 
         // Save bot response
         await db.query(
             `INSERT INTO chat_messages (user_id, sender, message, created_at)
        VALUES ($1, $2, $3, NOW())`,
-            [userId, 'bot', botResponse.message || botResponse.text || "I'm processing your request..."]
+            [userId, 'bot', reply]
         );
 
         res.json({
             success: true,
-            reply: botResponse.message || botResponse.text || "I'm processing your request..."
+            reply: reply
         });
     } catch (error) {
         console.error("Error sending message to chatbot:", error);
-        res.status(500).json({ success: false, error: error.message });
+        console.error("Error details:", {
+            message: error.message,
+            stack: error.stack,
+            webhookUrl: process.env.N8N_CHATBOT_WEBHOOK
+        });
+        res.status(500).json({
+            success: false,
+            error: "Failed to get response from chatbot service. Please check if n8n is running and the webhook URL is correct.",
+            details: process.env.NODE_ENV === 'development' ? error.message : undefined
+        });
     }
 });
 
