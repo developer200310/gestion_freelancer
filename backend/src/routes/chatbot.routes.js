@@ -77,8 +77,9 @@ router.post("/send", async (req, res) => {
         );
 
         // Send to n8n webhook
-        const webhookUrl = process.env.N8N_CHATBOT_WEBHOOK || "http://localhost:5678/webhook/chatbot";
-        console.log("Sending to n8n webhook:", webhookUrl);
+        // TEMPORARY DEBUG: Hardcoded URL to verify connection
+        const webhookUrl = "https://n8n.zackdev.io/webhook/chatbot";
+        console.log("Sending to n8n webhook (Hardcoded):", webhookUrl);
 
         const n8nResponse = await fetch(webhookUrl, {
             method: "POST",
