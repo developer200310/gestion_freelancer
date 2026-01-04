@@ -64,22 +64,46 @@
             </button>
         </div>
 
-        <div class="glass-effect" style="border-radius:1rem; overflow-x:auto; margin-top:2rem">
-            <table style="width:100%; border-collapse:collapse; min-width: 600px;">
-                <thead style="background: rgba(139, 92, 246, 0.1); border-bottom: 1px solid var(--border-color)">
-                    <tr>
-                        <th style="padding:1rem; text-align:left; font-weight:600" data-i18n="table_name">Name</th>
-                        <th style="padding:1rem; text-align:left; font-weight:600" data-i18n="table_address">Address
-                        </th>
-                        <th style="padding:1rem; text-align:left; font-weight:600" data-i18n="table_phone">Phone</th>
-                        <th style="padding:1rem; text-align:left; font-weight:600" data-i18n="table_rating">Rating</th>
-                        <th style="padding:1rem; text-align:left; font-weight:600" data-i18n="table_city">City</th>
-                    </tr>
-                </thead>
-                <tbody id="scrapingTable">
-                    <!-- Data -->
-                </tbody>
-            </table>
+        <div class="glass-effect" style="padding:1.5rem; border-radius:1rem; margin-top:2rem">
+            <div style="display: flex; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap;">
+                <button id="deleteSelectedBtn" class="btn"
+                    style="background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); padding: 0.75rem 1.5rem; border-radius: 0.75rem; cursor: pointer; transition: all 0.3s ease; font-weight: 500;">
+                    <i class="fas fa-trash"></i> Delete Selected
+                </button>
+                <button id="clearAllBtn" class="btn"
+                    style="background: rgba(239, 68, 68, 0.2); color: #dc2626; border: 1px solid rgba(239, 68, 68, 0.4); padding: 0.75rem 1.5rem; border-radius: 0.75rem; cursor: pointer; transition: all 0.3s ease; font-weight: 500;">
+                    <i class="fas fa-trash-alt"></i> Clear All
+                </button>
+                <span id="selectedCount"
+                    style="margin-left: auto; padding: 0.75rem; color: var(--text-muted); font-size: 0.875rem;">0
+                    selected</span>
+            </div>
+            <div style="overflow-x:auto;">
+                <table style="width:100%; border-collapse:collapse; min-width: 600px;">
+                    <thead style="background: rgba(139, 92, 246, 0.1); border-bottom: 1px solid var(--border-color)">
+                        <tr>
+                            <th style="padding:1rem; text-align:center; font-weight:600; width: 50px;">
+                                <input type="checkbox" id="selectAll"
+                                    style="cursor: pointer; width: 18px; height: 18px;">
+                            </th>
+                            <th style="padding:1rem; text-align:left; font-weight:600" data-i18n="table_name">Name</th>
+                            <th style="padding:1rem; text-align:left; font-weight:600" data-i18n="table_address">Address
+                            </th>
+                            <th style="padding:1rem; text-align:left; font-weight:600" data-i18n="table_phone">Phone
+                            </th>
+                            <th style="padding:1rem; text-align:left; font-weight:600" data-i18n="table_rating">Rating
+                            </th>
+                            <th style="padding:1rem; text-align:left; font-weight:600" data-i18n="table_city">City</th>
+                            <th style="padding:1rem; text-align:center; font-weight:600" data-i18n="table_actions">
+                                Actions
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody id="scrapingTable">
+                        <!-- Data -->
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 
@@ -121,7 +145,7 @@
     </footer>
 
     <script src="js/auth.js"></script>
-
+    <script src="js/modal.js"></script>
     <script src="js/scraping.js"></script>
     <script>checkAuth();</script>
 </body>

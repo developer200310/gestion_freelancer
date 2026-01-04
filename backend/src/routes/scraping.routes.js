@@ -1,6 +1,7 @@
 const express = require("express");
 const auth = require("../middleware/auth.middleware");
 const db = require("../config/db");
+// Dynamic import for node-fetch
 const fetch = (...args) => import('node-fetch').then(({ default: fetch }) => fetch(...args));
 const router = express.Router();
 
@@ -14,12 +15,92 @@ const mockCoworkingSpaces = [
   { name: "StartHub Agadir", address: "Marina, Agadir", rating: 4.2, reviews: 54, city: "Agadir" }
 ];
 
-// Get scraped data
+// Get scraped data (Filtered by User)
 router.get("/", auth, async (req, res) => {
   try {
-    const { rows: data } = await db.query("SELECT * FROM scraped_places ORDER BY scraped_at DESC LIMIT 50");
+    // Check if user is admin or regular user? For now, assume strict ownership.
+    // If you want everyone to see everything, remove "WHERE user_id = $1"
+    // Requirement: "display just to that user scrappe it"
+    const userId = req.user.id;
+
+    // We filter by user_id. Items with NULL user_id (legacy) won't be shown to anyone.
+    const { rows: data } = await db.query(
+      "SELECT * FROM scraped_places WHERE user_id = $1 ORDER BY scraped_at DESC LIMIT 50",
+      [userId]
+    );
     res.json({ success: true, data });
   } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// Delete a scraped place (Only Owner)
+router.delete("/:id", auth, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const userId = req.user.id;
+
+    const result = await db.query(
+      "DELETE FROM scraped_places WHERE id = $1 AND user_id = $2 RETURNING id",
+      [id, userId]
+    );
+
+    if (result.rowCount === 0) {
+      return res.status(404).json({ success: false, message: "Item not found or unauthorized." });
+    }
+
+    res.json({ success: true, message: "Item deleted successfully." });
+  } catch (error) {
+    console.error("Delete Error:", error);
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// Bulk delete selected items (Only Owner)
+router.delete("/bulk", auth, async (req, res) => {
+  try {
+    const { ids } = req.body;
+    const userId = req.user.id;
+
+    if (!ids || !Array.isArray(ids) || ids.length === 0) {
+      return res.status(400).json({ success: false, message: "No items specified." });
+    }
+
+    // Delete only items that belong to this user
+    const placeholders = ids.map((_, i) => `$${i + 2}`).join(',');
+    const result = await db.query(
+      `DELETE FROM scraped_places WHERE user_id = $1 AND id IN (${placeholders}) RETURNING id`,
+      [userId, ...ids]
+    );
+
+    res.json({
+      success: true,
+      message: `${result.rowCount} item(s) deleted successfully.`,
+      deleted: result.rowCount
+    });
+  } catch (error) {
+    console.error("Bulk Delete Error:", error);
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// Clear all scraped data for this user
+router.delete("/clear-all", auth, async (req, res) => {
+  try {
+    const userId = req.user.id;
+
+    const result = await db.query(
+      "DELETE FROM scraped_places WHERE user_id = $1 RETURNING id",
+      [userId]
+    );
+
+    res.json({
+      success: true,
+      message: `All data cleared. ${result.rowCount} item(s) deleted.`,
+      deleted: result.rowCount
+    });
+  } catch (error) {
+    console.error("Clear All Error:", error);
     res.status(500).json({ success: false, message: error.message });
   }
 });
@@ -95,6 +176,7 @@ router.post("/trigger", auth, async (req, res) => {
         businessType: keyword || "coworking space",
         country: "Morocco",
         userEmail: req.user.email,
+        userId: req.user.id, // PASS userId to n8n
         serpapiKey: process.env.SERPAPI_KEY
       }),
     });
@@ -126,6 +208,9 @@ router.post("/save", async (req, res) => {
   try {
     let results = req.body.results;
 
+    // Attempt to extract userId from body (passed back from n8n)
+    let userId = req.body.userId || req.body.user_id || null;
+
     if (Array.isArray(req.body)) {
       results = req.body;
     } else if (req.body && Array.isArray(req.body.results)) {
@@ -138,9 +223,15 @@ router.post("/save", async (req, res) => {
 
     // Fallback: If req.body is an object with numeric keys (array-like) or just values are the items
     if ((!results || !Array.isArray(results)) && req.body && typeof req.body === 'object') {
-      const potentialItems = Object.values(req.body);
-      if (potentialItems.length > 0 && (potentialItems[0].business_name || potentialItems[0].name)) {
-        results = potentialItems;
+      // If the body itself is the item or contains items not in 'results'
+      if (req.body.business_name || req.body.name) {
+        results = [req.body];
+      } else {
+        const potentialItems = Object.values(req.body);
+        // Filter out non-object values or verify structure if needed
+        if (potentialItems.length > 0 && (potentialItems[0].business_name || potentialItems[0].name)) {
+          results = potentialItems;
+        }
       }
     }
 
@@ -148,7 +239,7 @@ router.post("/save", async (req, res) => {
       return res.status(400).json({ success: false, message: "Invalid format." });
     }
 
-    console.log(`Received ${results.length} scraped items from n8n.`);
+    console.log(`Received ${results.length} scraped items from n8n for user ${userId}.`);
 
     let successCount = 0;
     let errors = [];
@@ -180,20 +271,36 @@ router.post("/save", async (req, res) => {
 
       try {
         // Check if item already exists to prevent duplicates
-        const existing = await db.query(
-          `SELECT id FROM scraped_places WHERE business_name = $1 LIMIT 1`,
-          [name]
-        );
+        // Note: Duplicate check should probably scope to user now? Or global?
+        // If global: one user scraping it prevents others from seeing it if we link it to that first user.
+        // For now, let's allow duplicates if different users scrape it? Or keep it global unique?
+        // Requirement: "user scrappe it" -> implies ownership.
+        // If we want multiple users to "have" the same place, we'd need a join table or allow duplicates with different user_id.
+        // Let's assume we allow duplicates for different users OR we just update the user_id if it's null?
+        // Safest approach for "my list": allow duplicates for different users, or simple check:
+        // Let's check if THIS user already has it.
+
+        let existingQuery = `SELECT id FROM scraped_places WHERE business_name = $1`;
+        let existingParams = [name];
+
+        if (userId) {
+          existingQuery += ` AND user_id = $2`;
+          existingParams.push(userId);
+        } else {
+          existingQuery += ` AND user_id IS NULL`;
+        }
+
+        const existing = await db.query(existingQuery, existingParams);
 
         if (existing.rows.length > 0) {
-          console.log(`Skipping duplicate: ${name}`);
-          continue; // Skip if already exists
+          console.log(`Skipping duplicate for user ${userId}: ${name}`);
+          continue; // Skip if already exists for this user
         }
 
         await db.query(
-          `INSERT INTO scraped_places (business_name, address, phone, rating, website, city, search_location) 
-           VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-          [name, item.address, phone, rating, url, city, item.search_location || null]
+          `INSERT INTO scraped_places (business_name, address, phone, rating, website, city, search_location, user_id) 
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+          [name, item.address, phone, rating, url, city, item.search_location || null, userId]
         );
         successCount++;
       } catch (err) {
