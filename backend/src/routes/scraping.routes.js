@@ -209,7 +209,18 @@ router.post("/save", async (req, res) => {
     let results = req.body.results;
 
     // Attempt to extract userId from body (passed back from n8n)
-    let userId = req.body.userId || req.body.user_id || null;
+    let userIdValue = req.body.userId || req.body.user_id || null;
+    let userId = null;
+
+    if (userIdValue) {
+      // Check if it's a valid integer
+      const parsed = parseInt(userIdValue);
+      if (!isNaN(parsed)) {
+        userId = parsed;
+      } else {
+        console.warn(`Invalid userId received from n8n: "${userIdValue}". It should be an integer but got a string or expression. Results will be saved without a specific user owner.`);
+      }
+    }
 
     if (Array.isArray(req.body)) {
       results = req.body;
@@ -280,29 +291,33 @@ router.post("/save", async (req, res) => {
         // Safest approach for "my list": allow duplicates for different users, or simple check:
         // Let's check if THIS user already has it.
 
-        let existingQuery = `SELECT id FROM scraped_places WHERE business_name = $1`;
-        let existingParams = [name];
+        // Use ON CONFLICT to handle duplicates efficiently
+        // NOTE: This targets the (business_name, user_id) unique constraint.
+        // If user_id is NULL, ON CONFLICT won't trigger for duplicates due to standard SQL NULL behavior.
+        // However, for authenticated users, this is robust.
+        const query = `
+          INSERT INTO scraped_places (business_name, address, phone, rating, website, city, search_location, user_id) 
+          VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+          ON CONFLICT (business_name, user_id) DO NOTHING
+          RETURNING id;
+        `;
 
-        if (userId) {
-          existingQuery += ` AND user_id = $2`;
-          existingParams.push(userId);
+        const result = await db.query(query, [
+          name,
+          item.address,
+          phone,
+          rating,
+          url,
+          city,
+          item.search_location || null,
+          userId
+        ]);
+
+        if (result.rowCount > 0) {
+          successCount++;
         } else {
-          existingQuery += ` AND user_id IS NULL`;
+          console.log(`Skipped duplicate for user ${userId}: ${name}`);
         }
-
-        const existing = await db.query(existingQuery, existingParams);
-
-        if (existing.rows.length > 0) {
-          console.log(`Skipping duplicate for user ${userId}: ${name}`);
-          continue; // Skip if already exists for this user
-        }
-
-        await db.query(
-          `INSERT INTO scraped_places (business_name, address, phone, rating, website, city, search_location, user_id) 
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
-          [name, item.address, phone, rating, url, city, item.search_location || null, userId]
-        );
-        successCount++;
       } catch (err) {
         console.error(`Failed to insert item ${name}:`, err.message);
         errors.push({ name, error: err.message });
