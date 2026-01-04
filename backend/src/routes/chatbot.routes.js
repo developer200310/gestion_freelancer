@@ -5,6 +5,7 @@ const db = require("../config/db");
 // Get chat history for a user (last 3 messages)
 router.get("/history/:userId", async (req, res) => {
     try {
+        //Reads userId from the URL parameters
         const { userId } = req.params;
 
         const result = await db.query(
@@ -37,7 +38,8 @@ router.post("/message", async (req, res) => {
             phone: /(\+?\d{1,3}[-.\s]?\(?\d{1,4}\)?[-.\s]?\d{1,4}[-.\s]?\d{1,9})/gi,
             website: /(https?:\/\/[^\s]+)/gi
         };
-
+        
+        //Object that will store detected user data from message.
         const extractedData = {};
         for (const [key, pattern] of Object.entries(userDataPatterns)) {
             const matches = message.match(pattern);
