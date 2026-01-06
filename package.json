@@ -3,6 +3,7 @@
     "version": "1.0.0",
     "description": "Root package.json for Vercel deployment",
     "dependencies": {
+        "@tailwindcss/cli": "^4.1.18",
         "bcryptjs": "^2.4.3",
         "cookie-parser": "^1.4.7",
         "cors": "^2.8.5",
@@ -11,5 +12,9 @@
         "jsonwebtoken": "^9.0.2",
         "node-fetch": "^3.3.2",
         "pg": "^8.16.3"
+    },
+    "scripts": {
+        "tailwind:build": "npx @tailwindcss/cli -i ./frontend/css/input.css -o ./frontend/css/output.css",
+        "tailwind:watch": "npx @tailwindcss/cli -i ./frontend/css/input.css -o ./frontend/css/output.css --watch"
     }
 }

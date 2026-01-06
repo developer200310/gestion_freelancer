@@ -1,0 +1,119 @@
+{
+    "name": "AI Agent Chatbot (High Compatibility)",
+    "nodes": [
+        {
+            "parameters": {},
+            "type": "n8n-nodes-base.chatTrigger",
+            "typeVersion": 1,
+            "position": [
+                200,
+                300
+            ],
+            "id": "chat-trigger",
+            "name": "When chat message received"
+        },
+        {
+            "parameters": {
+                "options": {
+                    "systemPrompt": "You are FreelancerBot. Help users find freelancers. Use tools for real data."
+                }
+            },
+            "type": "n8n-nodes-base.aiAgent",
+            "typeVersion": 1,
+            "position": [
+                450,
+                300
+            ],
+            "id": "ai-agent",
+            "name": "AI Agent"
+        },
+        {
+            "parameters": {
+                "model": "llama-3.3-70b-versatile"
+            },
+            "type": "@n8n/n8n-nodes-langchain.chatModelGroq",
+            "typeVersion": 1,
+            "position": [
+                300,
+                500
+            ],
+            "id": "groq-model",
+            "name": "Groq Chat Model"
+        },
+        {
+            "parameters": {
+                "tableName": "chat_history",
+                "sessionId": "={{ $json.sessionId }}"
+            },
+            "type": "@n8n/n8n-nodes-langchain.memoryPostgres",
+            "typeVersion": 1,
+            "position": [
+                480,
+                500
+            ],
+            "id": "postgres-memory",
+            "name": "Postgres Chat Memory"
+        },
+        {
+            "parameters": {
+                "name": "fetch_freelancers",
+                "description": "Fetch real freelancer data.",
+                "url": "https://gestion-freelancer.vercel.app/api/freelancers/suggestions/names"
+            },
+            "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+            "typeVersion": 1,
+            "position": [
+                680,
+                500
+            ],
+            "id": "freelancer-tool",
+            "name": "Freelancer Data Tool"
+        }
+    ],
+    "connections": {
+        "chat-trigger": {
+            "main": [
+                [
+                    {
+                        "node": "ai-agent",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "groq-model": {
+            "ai_languageModel": [
+                [
+                    {
+                        "node": "ai-agent",
+                        "type": "ai_languageModel",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "postgres-memory": {
+            "ai_memory": [
+                [
+                    {
+                        "node": "ai-agent",
+                        "type": "ai_memory",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "freelancer-tool": {
+            "ai_tool": [
+                [
+                    {
+                        "node": "ai-agent",
+                        "type": "ai_tool",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    }
+}
