@@ -19,7 +19,17 @@ function initializeChatbot() {
     chatState.userId = userId;
 
     // Get user name from localStorage or auth
-    chatState.userName = localStorage.getItem('user_name') || 'Guest';
+    const userJson = localStorage.getItem('user');
+    if (userJson) {
+        try {
+            const user = JSON.parse(userJson);
+            chatState.userName = user.username || user.name || 'User';
+        } catch (e) {
+            chatState.userName = 'Guest';
+        }
+    } else {
+        chatState.userName = localStorage.getItem('user_name') || 'Guest';
+    }
 
     // Load chat history
     loadChatHistory();
