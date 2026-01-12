@@ -123,4 +123,10 @@ sequenceDiagram
 ```
 
 ## 👤 Author
-HAJAR 
+HAJAR
+
+## 🛠️ Recent Updates (Jan 2026)
+- **Scraping**: Fixed "Delete Selected" functionality by reordering backend routes to prevent collision with "Delete Item" endpoint.
+- **Frontend**: Added missing `modal.js` to scraping page for confirmation dialogs.
+- **Security**: Hardened backend endpoints to ensure proper integer parsing for IDs.
+- **Reliability**: Added global error logging system and improved request validation.
