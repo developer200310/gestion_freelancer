@@ -6,29 +6,30 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title data-i18n-title="nav_stats">Statistics - FreelancerHub</title>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/polish.css">
+    <link rel="stylesheet" href="css/output.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 
 <body>
-    <nav class="navbar">
+    <!-- Original Navbar -->
+    <nav class="navbar mb-24">
         <a href="/" class="brand"><i class="fas fa-bolt"></i> FreelancerHub</a>
-
+        <button class="menu-toggle" onclick="toggleMenu()">
+            <i class="fas fa-bars"></i>
+        </button>
         <div class="nav-group">
+            <div class="nav-links" id="navLinks">
+                <a href="/index.html" class="nav-link" data-i18n="nav_freelancers">Freelancers</a>
+                <a href="/about.html" class="nav-link" data-i18n="nav_about">About</a>
+                <div id="authNav" class="nav-auth"></div>
+            </div>
             <div class="nav-controls">
                 <button id="langToggle" class="lang-toggle" onclick="i18n.toggleLanguage()">FR</button>
                 <button onclick="toggleTheme()" class="theme-toggle" title="Toggle Theme">
                     <i class="fas fa-sun" id="themeIcon"></i>
                 </button>
-                <button class="menu-toggle" onclick="toggleMenu()">
-                    <i class="fas fa-bars"></i>
-                </button>
-            </div>
-
-            <div class="nav-links" id="navLinks">
-                <a href="/index.html" class="nav-link" data-i18n="nav_freelancers">Freelancers</a>
-                <a href="/about.html" class="nav-link" data-i18n="nav_about">About</a>
-                <span id="authNav"></span>
             </div>
         </div>
     </nav>
@@ -37,67 +38,88 @@
     <script src="js/i18n.js"></script>
     <script src="js/theme.js"></script>
 
-    <div class="container">
-        <h1 data-i18n="stats_title" style="margin: 2rem 0; text-align: center;">Platform Statistics</h1>
+    <div class="pt-52 pb-24 justify-center flex w-full">
+        <div class="max-w-6xl w-full px-6 flex flex-col gap-24">
 
-        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); margin-bottom: 2rem;">
-            <div class="card glass-effect" style="padding: 1.5rem; text-align: center;">
-                <h3 data-i18n="total_freelancers">Total Freelancers</h3>
-                <p id="totalFreelancers"
-                    style="font-size: 2.5rem; font-weight: 700; color: var(--primary); margin-top: 0.5rem;">0</p>
-            </div>
-            <div class="card glass-effect" style="padding: 1.5rem; text-align: center;">
-                <h3 data-i18n="avg_rate">Average Rate</h3>
-                <p id="avgRate"
-                    style="font-size: 2.5rem; font-weight: 700; color: var(--secondary); margin-top: 0.5rem;">0€/h</p>
-            </div>
-            <div class="card glass-effect" style="padding: 1.5rem; text-align: center;">
-                <h3 data-i18n="places_scraped">Places Scraped</h3>
-                <p id="totalPlaces"
-                    style="font-size: 2.5rem; font-weight: 700; color: var(--primary); margin-top: 0.5rem;">0</p>
-            </div>
-        </div>
 
-        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));">
-            <div class="card glass-effect" style="padding: 2rem;">
-                <h3 style="margin-bottom: 1.5rem;">City Distribution</h3>
-                <canvas id="cityChart"></canvas>
+            <!-- Title Section -->
+            <div class="text-center">
+                <h1 data-i18n="stats_title" class="text-5xl font-black">Platform Statistics</h1>
             </div>
-            <div class="card glass-effect" style="padding: 2rem;">
-                <h3 style="margin-bottom: 1.5rem;">Top Skills</h3>
-                <canvas id="skillChart"></canvas>
+
+            <!-- Top Stats Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12">
+                <div
+                    class="glass-effect p-10 rounded-3xl border border-white/10 transition text-center min-h-[80px] flex flex-col justify-center ">
+                    <h3 data-i18n="total_freelancers"
+                        class="opacity-50 font-bold text-sm uppercase tracking-widest mb-4">
+                        Total Freelancers</h3>
+                    <p id="totalFreelancers" class="text-6xl font-black text-primary">0</p>
+                </div>
+                <div
+                    class="glass-effect p-10 rounded-3xl border border-white/10 transition text-center min-h-[80px] flex flex-col justify-center stats-card">
+                    <h3 data-i18n="avg_rate" class="opacity-50 font-bold text-sm uppercase tracking-widest mb-4">Average
+                        Rate</h3>
+                    <p id="avgRate" class="text-6xl font-black text-primary">0€/h</p>
+                </div>
+                <div
+                    class="glass-effect p-10 rounded-3xl border border-white/10 transition text-center min-h-[80px] flex flex-col justify-center stats-card">
+                    <h3 data-i18n="places_scraped" class="opacity-50 font-bold text-sm uppercase tracking-widest mb-4">
+                        Places Scraped</h3>
+                    <p id="totalPlaces" class="text-6xl font-black text-primary">0</p>
+                </div>
+            </div>
+
+            <!-- Distribution Section -->
+            <div class="stats-row mt-6">
+                <div class="glass-effect stats-card p-10 rounded-3xl border border-white/10">
+                    <h3 class="font-bold text-xl mb-10 flex items-center gap-3">
+                        <i class="fas fa-city text-primary"></i> City Distribution
+                    </h3>
+                    <div class="h-[400px]">
+                        <canvas id="cityChart"></canvas>
+                    </div>
+                </div>
+                <div class="glass-effect stats-card p-10 rounded-3xl border border-white/10">
+                    <h3 class="font-bold text-xl mb-10 flex items-center gap-3">
+                        <i class="fas fa-code text-primary"></i> Top Skills
+                    </h3>
+                    <div class="h-[400px]">
+                        <canvas id="skillChart"></canvas>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 
+    <!-- Footer -->
     <footer class="footer">
         <div class="footer-content">
             <div class="footer-brand">
                 <a href="/" class="brand"><i class="fas fa-bolt"></i> FreelancerHub</a>
-                <p class="footer-slogan" data-i18n="footer_slogan">Connecting Moroccan talent with global opportunities.
-                </p>
+                <p class="footer-slogan" data-i18n="footer_slogan">Connecting Moroccan talent with global
+                    opportunities.
+                    Find the best experts in a few clicks.</p>
                 <div class="footer-socials">
                     <a href="#" class="social-link"><i class="fab fa-linkedin-in"></i></a>
-                    <a href="#" class="social-link"><i class="fab fa-github"></i></a>
                     <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+                    <a href="#" class="social-link"><i class="fab fa-github"></i></a>
                 </div>
             </div>
-
-            <div class="footer-nav">
-                <h4 data-i18n="footer_links">Quick Links</h4>
+            <div class="footer-section">
+                <h4 data-i18n="footer_platform">Platform</h4>
                 <ul class="footer-links">
                     <li><a href="/index.html" data-i18n="nav_freelancers">Freelancers</a></li>
-                    <li><a href="/about.html" data-i18n="nav_about">About</a></li>
+                    <li><a href="/about.html" data-i18n="nav_about">About Us</a></li>
                     <li><a href="/statistics.html" data-i18n="nav_stats">Statistics</a></li>
                 </ul>
             </div>
-
-            <div class="footer-contact">
-                <h4 data-i18n="footer_contact">Contact</h4>
+            <div class="footer-section">
+                <h4 data-i18n="footer_support">Support</h4>
                 <ul class="footer-links">
-                    <li><a href="mailto:contact@freelancerhub.ma"><i class="fas fa-envelope"></i>
-                            contact@freelancerhub.ma</a></li>
-                    <li><a href="#"><i class="fas fa-map-marker-alt"></i> Casablanca, Morocco</a></li>
+                    <li><a href="#" data-i18n="footer_help">Help Center</a></li>
+                    <li><a href="#" data-i18n="footer_terms">Terms of Service</a></li>
+                    <li><a href="#" data-i18n="footer_privacy">Privacy Policy</a></li>
                 </ul>
             </div>
         </div>
@@ -106,10 +128,22 @@
         </div>
     </footer>
 
-    <script src="js/statistics.js"></script>
-
-    <script src="js/modal.js"></script>
     <script src="js/auth.js"></script>
+    <script src="js/statistics.js"></script>
+    <script src="js/chatbot.js"></script>
+
+    <!-- Chatbot Widget -->
+    <div id="chatbot-widget-container"></div>
+
+    <script>
+        // Load chatbot widget HTML
+        fetch('chatbot-widget.html')
+            .then(response => response.text())
+            .then(html => {
+                document.getElementById('chatbot-widget-container').innerHTML = html;
+            })
+            .catch(error => console.error('Error loading chatbot widget:', error));
+    </script>
 </body>
 
 </html>

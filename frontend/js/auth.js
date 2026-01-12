@@ -33,11 +33,12 @@ function renderNavbar() {
             <a href="/favorites.html" class="nav-link ${path.includes('favorites') ? 'active' : ''}" data-i18n="nav_favorites">Favorites</a>
             <a href="/scraping.html" class="nav-link ${path.includes('scraping') ? 'active' : ''}" data-i18n="nav_scraping">Scraping</a>
             <a href="/statistics.html" class="nav-link ${path.includes('statistics') ? 'active' : ''}" data-i18n="nav_stats">Statistics</a>
-            <button onclick="logout()" class="btn btn-outline" data-i18n="nav_logout">Logout</button>
+            <button onclick="logout()" class="btn btn-primary btn-sm" data-i18n="nav_logout">Logout</button>
         `;
     } else {
         authNav.innerHTML = `
-            <a href="/home.html" class="btn btn-primary" data-i18n="nav_login">Login</a>
+            <a href="/login.html" class="nav-link" data-i18n="nav_login">Login</a>
+            <a href="/register.html" class="btn btn-primary btn-sm" data-i18n="nav_register">Register</a>
         `;
     }
 

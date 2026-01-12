@@ -1,0 +1,62 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+@import "tailwindcss";
+@source "./frontend/**/*.html";
+@source "./frontend/**/*.js";
+@source "./frontend/statistics.html";
+
+@theme {
+    --color-malt-red: #ff5a5f;
+    --color-malt-red-hover: #e04a4e;
+    --color-malt-dark: #1a1c23;
+    --color-malt-gray: #7d808e;
+    --color-malt-light: #f3f3f6;
+    --color-malt-white: #ffffff;
+    --animate-float: float 6s ease-in-out infinite;
+    --animate-float-slow: float 8s ease-in-out infinite;
+    --animate-float-slower: float 10s ease-in-out infinite;
+
+    @keyframes float {
+
+        0%,
+        100% {
+            transform: translateY(0);
+        }
+
+        50% {
+            transform: translateY(-20px);
+        }
+    }
+}
+
+@layer base {
+    :root {
+        --primary: #ff5a5f;
+        --secondary: #1a1c23;
+        --bg-color: #ffffff;
+        --text-main: #1a1c23;
+        --text-muted: #7d808e;
+        --border-color: #eeeeee;
+    }
+
+    body {
+        @apply text-[#1a1c23] antialiased;
+    }
+}
+
+@layer utilities {
+    .hero-shape {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-20%, -50%);
+        width: 800px;
+        height: 800px;
+        background: radial-gradient(circle, rgba(255, 90, 95, 0.08) 0%, rgba(255, 90, 95, 0) 70%);
+        border-radius: 50%;
+        z-index: -1;
+    }
+
+    .malt-btn-glow {
+        box-shadow: 0 12px 30px -10px rgba(255, 90, 95, 0.4);
+    }
+}

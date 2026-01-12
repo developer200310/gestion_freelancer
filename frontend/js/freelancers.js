@@ -1,5 +1,7 @@
 const API_BASE = "/api/freelancers";
 const FAV_API = "/api/favorites";
+const userData = localStorage.getItem("user");
+const currentUser = userData ? JSON.parse(userData) : { id: null };
 
 let state = {
     page: 1,
@@ -10,7 +12,7 @@ let state = {
 };
 
 // Elements
-const grid = document.getElementById("freelancersGrid");
+const grid = document.getElementById("freelancerGrid");
 const pagination = document.getElementById("pagination");
 const modal = document.getElementById("freelancerModal");
 const form = document.getElementById("freelancerForm");
@@ -131,36 +133,66 @@ function renderGrid(freelancers) {
         return;
     }
 
-    const currentUser = JSON.parse(localStorage.getItem("user") || "{}");
-
     freelancers.forEach(f => {
         const isFav = state.favorites.includes(f.id);
         const isOwner = f.user_id === currentUser.id;
+        const experience = parseInt(f.experience) || 0;
+        const isSuper = experience >= 5;
+
+        // Clean photo URL
+        let photoUrl = (f.photo && f.photo !== "null" && f.photo !== "undefined") ? f.photo : `https://ui-avatars.com/api/?name=${encodeURIComponent(f.name)}&background=f3f3f6&color=7d808e&size=512`;
+
+        // If it's a local filename, look in images folder
+        if (photoUrl && !photoUrl.startsWith('http') && !photoUrl.startsWith('/') && !photoUrl.startsWith('data:')) {
+            photoUrl = `images/${photoUrl}`;
+        }
 
         const card = document.createElement("div");
-        card.className = "card glass-effect";
+        card.className = "card glass-effect w-90";
         card.innerHTML = `
-      <img src="${f.photo}" class="card-img" alt="${f.name}" onerror="this.src='https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&h=300&fit=crop&q=80'">
-      <div class="card-body">
-        <div style="display:flex; justify-content:space-between; align-items:start">
-            <h3 class="card-title">${f.name}</h3>
-            <span class="badge badge-${f.status}">${i18n.t('filter_' + f.status)}</span>
-        </div>
-        <span class="card-subtitle">${f.skill}</span>
-        <div class="card-info"><i class="fas fa-map-marker-alt"></i> ${f.city}</div>
-        <div class="card-info"><i class="fas fa-euro-sign"></i> ${f.rate}/h • ${f.experience} ${i18n.t('years')} ${i18n.t('experience').toLowerCase()}</div>
-      </div>
-      <div class="card-footer">
-        <button class="btn btn-outline" onclick="toggleFavorite(${f.id})">
-            <i class="${isFav ? 'fas' : 'far'} fa-heart" style="${isFav ? 'color:red' : ''}"></i>
-        </button>
-        ${isOwner ? `
-        <div>
-            <button class="btn btn-outline" onclick="editFreelancer(${f.id})"><i class="fas fa-edit"></i></button>
-            <button class="btn btn-danger" onclick="deleteFreelancer(${f.id})"><i class="fas fa-trash"></i></button>
-        </div>` : ''}
-      </div>
-    `;
+            <div style="position: relative;">
+                <img src="${photoUrl}" class="card-img" alt="${f.name}" onerror="this.src='/images/default-avatar.png'">
+                <button class="favorite-btn ${isFav ? 'active' : ''}" onclick="event.stopPropagation(); toggleFavorite(${f.id})">
+                    <i class="${isFav ? 'fas' : 'far'} fa-heart"></i>
+                </button>
+            </div>
+            <div class="card-body">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.25rem;">
+                    <h3 class="card-title">${f.name}</h3>
+                    <div class="rating">
+                        <i class="fas fa-star"></i>
+                        <span class="rating-value">5.0</span>
+                    </div>
+                </div>
+                <p class="card-subtitle">${f.skill}</p>
+                <div class="card-info">
+                    <i class="fas fa-map-marker-alt"></i> ${f.city}
+                </div>
+                <div class="card-info">
+                    <i class="fas fa-briefcase"></i> ${f.experience} ${i18n.t('years') || 'years'}
+                </div>
+                <div style="margin-top: 0.75rem; display: flex; gap: 0.5rem;">
+                    ${isSuper ? `<span class="badge badge-available">Super Malter</span>` : ''}
+                    <span class="badge badge-${f.status || 'available'}">${f.status || 'available'}</span>
+                </div>
+            </div>
+            <div class="card-footer">
+                <div class="price">
+                    <span class="amount">${f.rate}€</span>
+                    <span class="period">/h</span>
+                </div>
+                <div class="card-actions">
+                    ${isOwner ? `
+                        <button onclick="editFreelancer(${f.id})" class="action-btn edit-btn" title="${i18n.t('edit')}">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button onclick="deleteFreelancer(${f.id})" class="action-btn delete-btn" title="${i18n.t('delete')}">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    ` : ''}
+                </div>
+            </div>
+        `;
         grid.appendChild(card);
     });
 }

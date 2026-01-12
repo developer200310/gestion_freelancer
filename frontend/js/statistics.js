@@ -43,16 +43,26 @@ function renderCityChart(distribution) {
             labels: distribution.map(d => d.city),
             datasets: [{
                 data: distribution.map(d => d.count),
-                backgroundColor: ['#c266ffff', '#44fff6ff', '#ff67caff', '#ffba43ff', '#377cebff'],
-                borderWidth: 0
+                backgroundColor: [
+                    '#ff5a5f', // Main primary
+                    'rgba(255, 90, 95, 0.8)',
+                    'rgba(255, 90, 95, 0.6)',
+                    'rgba(255, 90, 95, 0.4)',
+                    'rgba(255, 90, 95, 0.2)'
+                ],
+                borderColor: isDark ? '#0b1222' : '#ffffff',
+                borderWidth: 4,
+                borderRadius: 2
             }]
         },
         options: {
             responsive: true,
+            maintainAspectRatio: false,
+            cutout: '75%',
             plugins: {
                 legend: {
                     position: 'bottom',
-                    labels: { color: textColor, padding: 20 }
+                    labels: { color: textColor, padding: 30, font: { family: "'Outfit', sans-serif", size: 14 } }
                 }
             }
         }
@@ -75,21 +85,23 @@ function renderSkillChart(distribution) {
             datasets: [{
                 label: 'Freelancers',
                 data: distribution.map(d => d.count),
-                backgroundColor: '#8b5cf6',
-                borderRadius: 4
+                backgroundColor: '#ff5a5f',
+                borderRadius: 8,
+                barThickness: 24
             }]
         },
         options: {
             indexAxis: 'y',
             responsive: true,
+            maintainAspectRatio: false,
             scales: {
                 x: {
                     beginAtZero: true,
-                    ticks: { color: textColor, stepSize: 1 },
-                    grid: { color: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)' }
+                    ticks: { color: textColor, stepSize: 1, font: { family: "'Outfit', sans-serif" } },
+                    grid: { color: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.03)' }
                 },
                 y: {
-                    ticks: { color: textColor },
+                    ticks: { color: textColor, font: { family: "'Outfit', sans-serif", size: 13 } },
                     grid: { display: false }
                 }
             },

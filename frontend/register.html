@@ -6,79 +6,54 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Register - FreelancerHub</title>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/output.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 
 <body>
+    <!-- Original Navbar -->
     <nav class="navbar">
         <a href="/" class="brand"><i class="fas fa-bolt"></i> FreelancerHub</a>
         <div class="nav-group">
             <div class="nav-controls">
                 <button id="langToggle" class="lang-toggle" onclick="i18n.toggleLanguage()">FR</button>
-                <button onclick="toggleTheme()" class="theme-toggle" title="Toggle Theme">
-                    <i class="fas fa-sun" id="themeIcon"></i>
-                </button>
             </div>
         </div>
     </nav>
 
-    <script src="js/translations.js"></script>
-    <script src="js/i18n.js"></script>
-    <script src="js/theme.js"></script>
-
     <div class="auth-container">
-        <div class="auth-card glass-effect" style="padding:2.5rem; border-radius:2rem">
-            <h2 style="text-align:center; margin-bottom:2rem" data-i18n="nav_register">Register</h2>
+        <div class="auth-card glass-effect">
+            <h2 data-i18n="nav_register">Register</h2>
             <form id="registerForm">
                 <div class="form-group">
-                    <label data-i18n="name">Username</label>
-                    <input type="text" id="username" class="form-input" required>
+                    <label data-i18n="name">Name</label>
+                    <input type="text" id="name" class="form-input" required placeholder="Name">
                 </div>
                 <div class="form-group">
                     <label data-i18n="email">Email</label>
-                    <input type="email" id="email" class="form-input" required>
+                    <input type="email" id="email" class="form-input" required placeholder="Email">
                 </div>
                 <div class="form-group">
                     <label data-i18n="password">Password</label>
-                    <input type="password" id="password" class="form-input" required>
+                    <input type="password" id="password" class="form-input" required placeholder="Password">
                 </div>
-                <button type="submit" class="btn btn-primary" style="width:100%; margin-top:1rem"
-                    data-i18n="nav_register">Sign Up</button>
+                <button type="submit" class="btn btn-primary" style="width: 100%;"
+                    data-i18n="nav_register">Register</button>
             </form>
-            <p style="text-align:center; margin-top:2rem; font-size:0.9rem">
-                <span data-i18n="already_have_account">Already have an account?</span>
-                <a href="/login.html" style="color:var(--primary)" data-i18n="nav_login">Login</a>
+            <p style="margin-top: 1.5rem; text-align: center; font-size: 0.9rem;">
+                <span data-i18n="already_account">Already have an account?</span>
+                <a href="/login.html" style="color: var(--primary); font-weight: 600;" data-i18n="nav_login">Login</a>
             </p>
         </div>
     </div>
+
+    <!-- Footer -->
     <footer class="footer">
         <div class="footer-content">
             <div class="footer-brand">
                 <a href="/" class="brand"><i class="fas fa-bolt"></i> FreelancerHub</a>
                 <p class="footer-slogan" data-i18n="footer_slogan">Connecting Moroccan talent with global opportunities.
-                </p>
-                <div class="footer-socials">
-                    <a href="#" class="social-link"><i class="fab fa-linkedin-in"></i></a>
-                    <a href="#" class="social-link"><i class="fab fa-github"></i></a>
-                    <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
-                </div>
-            </div>
-
-            <div class="footer-nav">
-                <h4 data-i18n="footer_links">Quick Links</h4>
-                <ul class="footer-links">
-                    <li><a href="/index.html" data-i18n="nav_freelancers">Freelancers</a></li>
-                    <li><a href="/about.html" data-i18n="nav_about">About</a></li>
-                    <li><a href="/statistics.html" data-i18n="nav_stats">Statistics</a></li>
-                </ul>
-            </div>
-
-            <div class="footer-contact">
-                <h4 data-i18n="footer_contact">Contact</h4>
-                <ul class="footer-links">
-                    <li><a href="mailto:contact@freelancerhub.ma"><i class="fas fa-envelope"></i>
-                            contact@freelancerhub.ma</a></li>
-                    <li><a href="#"><i class="fas fa-map-marker-alt"></i> Casablanca, Morocco</a></li>
-                </ul>
+                    Find the best experts in a few clicks.</p>
             </div>
         </div>
         <div class="footer-bottom">
@@ -86,9 +61,10 @@
         </div>
     </footer>
 
+    <script src="js/translations.js"></script>
+    <script src="js/i18n.js"></script>
+    <script src="js/theme.js"></script>
     <script src="js/auth.js"></script>
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </body>
 
 </html>

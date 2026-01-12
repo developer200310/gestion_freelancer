@@ -1,4 +1,6 @@
 const express = require("express");
+const fs = require('fs');
+const path = require('path');
 const auth = require("../middleware/auth.middleware");
 const db = require("../config/db");
 // Dynamic import for node-fetch
@@ -34,6 +36,42 @@ router.get("/", auth, async (req, res) => {
   }
 });
 
+// Bulk delete selected items (Only Owner)
+router.delete("/bulk", auth, async (req, res) => {
+  try {
+    const { ids } = req.body;
+    const userId = req.user.id;
+
+    if (!ids || !Array.isArray(ids) || ids.length === 0) {
+      return res.status(400).json({ success: false, message: "No items specified." });
+    }
+
+    // Ensure all IDs are integers
+    const cleanIds = ids.map(id => parseInt(id)).filter(id => !isNaN(id));
+
+    if (cleanIds.length === 0) {
+      return res.status(400).json({ success: false, message: "No valid items selected." });
+    }
+
+    // Delete only items that belong to this user
+    const placeholders = cleanIds.map((_, i) => `$${i + 2}`).join(',');
+    const query = `DELETE FROM scraped_places WHERE user_id = $1 AND id IN (${placeholders}) RETURNING id`;
+
+    console.log(`[Bulk Delete] User ${userId} deleting ${cleanIds.length} items.`);
+
+    const result = await db.query(query, [userId, ...cleanIds]);
+
+    res.json({
+      success: true,
+      message: `${result.rowCount} item(s) deleted successfully.`,
+      deleted: result.rowCount
+    });
+  } catch (error) {
+    console.error("Bulk Delete Error:", error);
+    res.status(500).json({ success: false, message: "Server error during delete: " + error.message });
+  }
+});
+
 // Delete a scraped place (Only Owner)
 router.delete("/:id", auth, async (req, res) => {
   try {
@@ -52,34 +90,6 @@ router.delete("/:id", auth, async (req, res) => {
     res.json({ success: true, message: "Item deleted successfully." });
   } catch (error) {
     console.error("Delete Error:", error);
-    res.status(500).json({ success: false, message: error.message });
-  }
-});
-
-// Bulk delete selected items (Only Owner)
-router.delete("/bulk", auth, async (req, res) => {
-  try {
-    const { ids } = req.body;
-    const userId = req.user.id;
-
-    if (!ids || !Array.isArray(ids) || ids.length === 0) {
-      return res.status(400).json({ success: false, message: "No items specified." });
-    }
-
-    // Delete only items that belong to this user
-    const placeholders = ids.map((_, i) => `$${i + 2}`).join(',');
-    const result = await db.query(
-      `DELETE FROM scraped_places WHERE user_id = $1 AND id IN (${placeholders}) RETURNING id`,
-      [userId, ...ids]
-    );
-
-    res.json({
-      success: true,
-      message: `${result.rowCount} item(s) deleted successfully.`,
-      deleted: result.rowCount
-    });
-  } catch (error) {
-    console.error("Bulk Delete Error:", error);
     res.status(500).json({ success: false, message: error.message });
   }
 });

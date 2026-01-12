@@ -17,6 +17,10 @@ const translations = {
         filter_busy: "Busy",
         filter_inactive: "Inactive",
         add_freelancer: "Add Freelancer",
+        hero_title: "Find the <br> <span class=\"text-malt-red\">freelance</span> <br> ideal.",
+        hero_subtitle: "Access the largest community of digital talents in France to realize all your projects.",
+        hero_tag: "Web project management",
+        hero_cta: "Start now",
 
         // Freelancer Card
         rate: "Rate",
@@ -95,6 +99,10 @@ const translations = {
         filter_busy: "Occupé",
         filter_inactive: "Inactif",
         add_freelancer: "Ajouter un Freelance",
+        hero_title: "Trouvez le <br> <span class=\"text-malt-red\">freelance</span> <br> idéal.",
+        hero_subtitle: "Accédez à la plus grande communauté de talents du numérique en France pour réaliser tous vos projets.",
+        hero_tag: "Gestion de projet web",
+        hero_cta: "Démarrer maintenant",
 
         // Freelancer Card
         rate: "Tarif",

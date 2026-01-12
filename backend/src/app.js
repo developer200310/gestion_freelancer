@@ -28,4 +28,19 @@ app.use("/api/scraping", require("./routes/scraping.routes"));
 app.use("/api/chatbot", require("./routes/chatbot.routes"));
 
 
+app.use("/api/chatbot", require("./routes/chatbot.routes"));
+
+// Global Error Handler
+app.use((err, req, res, next) => {
+    const fs = require('fs');
+    const path = require('path');
+    const logPath = path.join(__dirname, '../backend_error.log');
+    const logEntry = `[${new Date().toISOString()}] Unhandled Error: ${err.message}\nStack: ${err.stack}\nRequest Path: ${req.path}\n`;
+
+    try { fs.appendFileSync(logPath, logEntry); } catch (e) { console.error("Logging failed:", e); }
+
+    console.error("Unhandled Error:", err);
+    res.status(500).json({ success: false, message: "Internal Server Error" });
+});
+
 module.exports = app;

@@ -14,7 +14,12 @@
         "pg": "^8.16.3"
     },
     "scripts": {
-        "tailwind:build": "npx @tailwindcss/cli -i ./frontend/css/input.css -o ./frontend/css/output.css",
-        "tailwind:watch": "npx @tailwindcss/cli -i ./frontend/css/input.css -o ./frontend/css/output.css --watch"
+        "dev": "concurrently \"npm run backend\" \"npm run tailwind:watch\"",
+        "backend": "npm run dev --prefix backend",
+        "tailwind:build": "npx @tailwindcss/cli -i ./input.css -o ./frontend/css/output.css",
+        "tailwind:watch": "npx @tailwindcss/cli -i ./input.css -o ./frontend/css/output.css --watch"
+    },
+    "devDependencies": {
+        "concurrently": "^9.2.1"
     }
 }

@@ -95,17 +95,23 @@ function renderTable(data) {
         }
 
         tr.innerHTML = `
-            <td style="padding:1rem; text-align:center">
-                <input type="checkbox" class="item-checkbox" data-id="${item.id}" style="cursor: pointer; width: 18px; height: 18px;">
+            <td style="padding:1.5rem; text-align:center">
+                <input type="checkbox" class="item-checkbox" data-id="${item.id}" style="cursor: pointer; width: 20px; height: 20px; accent-color: var(--primary);">
             </td>
-            <td data-label="Name" style="padding:1rem; font-weight:500">${item.business_name || item.name || 'undefined'}</td>
-            <td data-label="Address" style="padding:1rem">${item.address || '-'}</td>
-            <td data-label="Phone" style="padding:1rem">${item.phone || '-'}</td>
-            <td data-label="Rating" style="padding:1rem">⭐ ${item.rating || 'N/A'} <span style="color:var(--text-muted)">(${item.reviews || 0} reviews)</span></td>
-            <td data-label="City" style="padding:1rem">${displayCity}</td>
-            <td data-label="Actions" style="padding:1rem; text-align:center">
-                <button onclick="deleteItem(${item.id})" class="btn-delete" style="background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); padding: 0.5rem 1rem; border-radius: 0.5rem; cursor: pointer; transition: all 0.3s ease; font-size: 0.875rem;">
-                    <i class="fas fa-trash"></i>
+            <td data-label="Name" style="padding:1.5rem; font-weight:600; color: var(--text-main)">${item.business_name || item.name || 'undefined'}</td>
+            <td data-label="Address" style="padding:1.5rem; color: var(--text-muted); font-size: 0.9rem">${item.address || '-'}</td>
+            <td data-label="Phone" style="padding:1.5rem; color: var(--text-muted); font-size: 0.9rem">${item.phone || '-'}</td>
+            <td data-label="Rating" style="padding:1.5rem">
+                <div class="flex items-center justify-center gap-1">
+                    <i class="fas fa-star" style="color: #fbbf24; font-size: 0.8rem"></i>
+                    <span style="font-weight: 700">${item.rating || 'N/A'}</span>
+                    <span style="color: var(--text-muted); font-size: 0.75rem">(${item.reviews || 0})</span>
+                </div>
+            </td>
+            <td data-label="City" style="padding:1.5rem; font-weight: 500">${displayCity}</td>
+            <td data-label="Actions" style="padding:1.5rem; text-align:center">
+                <button onclick="deleteItem(${item.id})" class="btn-delete" style="background: rgba(255, 90, 95, 0.1); color: #ff5a5f; border: 1px solid rgba(255, 90, 95, 0.2); width: 36px; height: 36px; border-radius: 10px; cursor: pointer; transition: all 0.3s ease; display: inline-flex; items-center; justify-content: center;">
+                    <i class="fas fa-trash-alt" style="font-size: 0.9rem"></i>
                 </button>
             </td>
         `;
@@ -143,7 +149,8 @@ async function deleteItem(id) {
 
     try {
         const res = await fetch(`/api/scraping/${id}`, {
-            method: 'DELETE'
+            method: 'DELETE',
+            credentials: 'include'
         });
 
         const json = await res.json();
@@ -183,7 +190,8 @@ async function deleteSelected() {
         const res = await fetch('/api/scraping/bulk', {
             method: 'DELETE',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ ids })
+            body: JSON.stringify({ ids }),
+            credentials: 'include'
         });
 
         const json = await res.json();
@@ -224,7 +232,8 @@ async function clearAll() {
 
     try {
         const res = await fetch('/api/scraping/clear-all', {
-            method: 'DELETE'
+            method: 'DELETE',
+            credentials: 'include'
         });
 
         const json = await res.json();

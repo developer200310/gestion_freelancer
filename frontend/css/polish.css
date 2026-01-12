@@ -1,0 +1,173 @@
+/* ========================================
+   PAGE-SPECIFIC POLISH
+   ======================================== */
+
+/* Favorites Page Specific */
+#favoritesGrid.grid {
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+#favoritesGrid .card {
+    max-width: 420px;
+    margin: 0 auto;
+}
+
+/* Scraping Page Polish */
+.glass-effect {
+    padding: 2.5rem !important;
+}
+.buttons-section{
+    margin-bottom: 2.5rem;
+    margin-top: 2rem;
+    padding-inline: 2rem;
+}
+
+.glass-effect table {
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.glass-effect table thead tr {
+    background: rgba(139, 92, 246, 0.08);
+}
+
+.glass-effect table tbody tr {
+    transition: background 0.2s ease;
+}
+
+.glass-effect table tbody tr:hover {
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.glass-effect table th {
+    font-weight: 700;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 1.25rem 1.5rem;
+    color: var(--text-muted);
+}
+
+.glass-effect table td {
+    padding: 1.25rem 1.5rem;
+    border-top: 1px solid var(--border-color);
+}
+
+/* Scraping Action Buttons - Refined */
+.scraping-action-btn {
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    background: rgba(239, 68, 68, 0.15);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    color: #ef4444;
+    cursor: pointer;
+}
+
+.scraping-action-btn:hover {
+    background: rgba(239, 68, 68, 0.3) !important;
+    border-color: #ef4444 !important;
+    color: white !important;
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2);
+    transform: translateY(-1px);
+}
+
+.glass-effect table tr {
+    transition: background 0.2s ease;
+}
+
+.glass-effect table tr:hover {
+    background: rgba(255, 255, 255, 0.02) !important;
+}
+
+.glass-effect table thead tr {
+    background: rgba(30, 41, 59, 0.95) !important;
+}
+
+/* Statistics Page Balance */
+.stats-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    transition: var(--transition);
+}
+
+#totalFreelancers,
+#avgRate,
+#totalPlaces {
+    color: #ff5a5f !important;
+    text-shadow: 0 0 20px rgba(255, 90, 95, 0.2);
+}
+
+.stats-card {
+    background: rgba(30, 41, 59, 0.4) !important;
+    backdrop-filter: blur(20px);
+    border-color: rgba(255, 255, 255, 0.05) !important;
+}
+
+.stats-card:hover {
+    transform: translateY(-5px);
+    border-color: #ff5a5f !important;
+    box-shadow: 0 10px 40px -10px rgba(255, 90, 95, 0.15);
+}
+
+.stats-card canvas {
+    max-height: 400px;
+    width: 100% !important;
+    margin: auto;
+}
+
+@media (min-width: 1024px) {
+    .stats-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+        align-items: stretch;
+
+    }
+
+    .stats-card {
+        min-height: 200px;
+        padding: 2.5rem !important;
+    }
+}
+
+/* About Page Typography */
+/*  
+.about-container h1 {
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-weight: 800;
+}
+
+.about-container .feature-icon {
+    transition: all 0.3s ease;
+}
+
+.about-container .feature-icon:hover {
+    transform: scale(1.1);
+    background: var(--primary) !important;
+    color: white !important;
+} */
+
+/* About Page - Ensure large container is visible */
+
+.about-page-container {
+
+    justify-content: center;
+    background: var(--card-bg) !important;
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--border-color) !important;
+    box-shadow: var(--shadow-lg) !important;
+    height: 100dvh;
+    margin-top: 2rem !important;
+    align-content: center !important;
+}

@@ -1,0 +1,15 @@
+{
+  "name": "Freelancer gestion",
+  "short_name": "Freelancer",
+  "start_url": "./frontend/index.html",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#2d2d2d",
+  "icons": [
+    {
+      "src": "card-game.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    }
+  ]
+}

@@ -20,14 +20,15 @@ function renderFavs(items) {
         const card = document.createElement("div");
         card.className = "card glass-effect";
         card.innerHTML = `
-          <img src="${f.photo}" class="card-img" alt="${f.name}" onerror="this.src='https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&h=300&fit=crop&q=80'">
+          <img src="${f.photo}" class="card-img" alt="${f.name}" onerror="this.src='/images/default-avatar.png'">
           <div class="card-body">
             <h3 class="card-title">${f.name}</h3>
-            <span class="card-subtitle">${f.skill}</span>
+            <p class="card-subtitle">${f.skill}</p>
             <div class="card-info"><i class="fas fa-map-marker-alt"></i> ${f.city}</div>
+            <div class="card-info"><i class="fas fa-briefcase"></i> ${f.experience} ${i18n.t('years') || 'years'}</div>
           </div>
           <div class="card-footer" style="justify-content: flex-end">
-            <button class="btn btn-danger" onclick="removeFavorite(${f.id})">
+            <button class="btn btn-outline" style="color: #ef4444; border-color: rgba(239, 68, 68, 0.2)" onclick="removeFavorite(${f.id})">
                 <i class="fas fa-trash"></i> ${i18n.t('remove') || 'Remove'}
             </button>
           </div>

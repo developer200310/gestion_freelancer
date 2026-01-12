@@ -6,28 +6,29 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Scraping - FreelancerHub</title>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/polish.css">
+    <link rel="stylesheet" href="css/output.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 
 <body>
+    <!-- Original Navbar -->
     <nav class="navbar">
         <a href="/" class="brand"><i class="fas fa-bolt"></i> FreelancerHub</a>
-
+        <button class="menu-toggle" onclick="toggleMenu()">
+            <i class="fas fa-bars"></i>
+        </button>
         <div class="nav-group">
+            <div class="nav-links" id="navLinks">
+                <a href="/index.html" class="nav-link" data-i18n="nav_freelancers">Freelancers</a>
+                <a href="/about.html" class="nav-link" data-i18n="nav_about">About</a>
+                <div id="authNav" class="nav-auth"></div>
+            </div>
             <div class="nav-controls">
                 <button id="langToggle" class="lang-toggle" onclick="i18n.toggleLanguage()">FR</button>
                 <button onclick="toggleTheme()" class="theme-toggle" title="Toggle Theme">
                     <i class="fas fa-sun" id="themeIcon"></i>
                 </button>
-                <button class="menu-toggle" onclick="toggleMenu()">
-                    <i class="fas fa-bars"></i>
-                </button>
-            </div>
-
-            <div class="nav-links" id="navLinks">
-                <a href="/index.html" class="nav-link" data-i18n="nav_freelancers">Freelancers</a>
-                <a href="/about.html" class="nav-link" data-i18n="nav_about">About</a>
-                <span id="authNav"></span>
             </div>
         </div>
     </nav>
@@ -36,106 +37,116 @@
     <script src="js/i18n.js"></script>
     <script src="js/theme.js"></script>
 
-    <div class="container">
-        <h2 style="margin-bottom:1rem" data-i18n="scraping_title">Business Scraper (Google Maps)</h2>
+    <div class="py-24 justify-center flex w-full">
+        <div class="max-w-6xl w-full px-6 flex flex-col gap-12">
+            <h2 class="text-3xl font-black text-left" data-i18n="scraping_title">Business Scraper (Google Maps)</h2>
 
-        <div class="glass-effect" style="padding:2.5rem; border-radius:2rem; margin-bottom:2rem">
-            <div class="form-row">
-                <div class="form-group">
-                    <label data-i18n="city_label">City:</label>
-                    <select id="citySelect" class="form-input">
-                        <option value="" data-i18n="filter_all">All Cities</option>
-                        <option value="Casablanca">Casablanca</option>
-                        <option value="Rabat">Rabat</option>
-                        <option value="Marrakech">Marrakech</option>
-                        <option value="Fes">Fes</option>
-                        <option value="Tanger">Tanger</option>
-                        <option value="Agadir">Agadir</option>
-                    </select>
+            <!-- Scraping Form Container -->
+            <div class="glass-effect p-10 rounded-3xl border border-white/10 shadow-xl">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-12 mb-10">
+                    <div class="flex flex-col gap-4">
+                        <label class="opacity-60 font-bold text-xs uppercase tracking-widest"
+                            data-i18n="city_label">CITY:</label>
+                        <select id="citySelect" style="color: rgb(255, 255, 255);background-color: rgba(31, 32, 56, 0.597); height: 30px;"
+                            class="w-full px-6 py-4 rounded-2xl border border-white/10 focus:border-primary outline-none transition-all cursor-pointer ">
+                            <option value="" data-i18n="filter_all">All Statuses</option>
+                            <option value="Casablanca">Casablanca</option>
+                            <option value="Rabat">Rabat</option>
+                            <option value="Marrakech">Marrakech</option>
+                            <option value="Fes">Fes</option>
+                            <option value="Tanger">Tanger</option>
+                            <option value="Agadir">Agadir</option>
+                        </select>
+                    </div>
+                    <div class="flex flex-col gap-4">
+                        <label class="opacity-60 font-bold text-xs uppercase tracking-widest"
+                            data-i18n="keyword_label">KEYWORD (BUSINESS TYPE):</label>
+                        <input type="text" id="keywordInput"
+                            class="w-full px-6 py-4 rounded-2xl border border-white/10 focus:border-primary outline-none transition-all bg-white/5"
+                            placeholder="ex: école, restaurant, garage..." value="coworking space">
+                    </div>
                 </div>
-                <div class="form-group">
-                    <label data-i18n="keyword_label">Keyword (Business Type):</label>
-                    <input type="text" id="keywordInput" class="form-input"
-                        placeholder="ex: école, restaurant, garage..." value="coworking space">
-                </div>
+                <button id="triggerBtn"
+                    class="w-full btn btn-primary py-5 rounded-2xl font-black uppercase tracking-widest hover:bg-primary/90 transition-all duration-300 shadow-lg"
+                    style="background: linear-gradient(135deg, #ef5583 0%, #ff5f5f 100%);">
+                    <i class="fas fa-search mr-2"></i> <span data-i18n="scrape_btn">Scrape Businesses</span>
+                </button>
             </div>
-            <button id="triggerBtn" class="btn btn-primary" style="width:100%">
-                <i class="fas fa-search"></i> <span data-i18n="scrape_btn">Scrape Businesses</span>
-            </button>
-        </div>
 
-        <div class="glass-effect" style="padding:1.5rem; border-radius:1rem; margin-top:2rem">
-            <div style="display: flex; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap;">
-                <button id="deleteSelectedBtn" class="btn"
-                    style="background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); padding: 0.75rem 1.5rem; border-radius: 0.75rem; cursor: pointer; transition: all 0.3s ease; font-weight: 500;">
-                    <i class="fas fa-trash"></i> Delete Selected
-                </button>
-                <button id="clearAllBtn" class="btn"
-                    style="background: rgba(239, 68, 68, 0.2); color: #dc2626; border: 1px solid rgba(239, 68, 68, 0.4); padding: 0.75rem 1.5rem; border-radius: 0.75rem; cursor: pointer; transition: all 0.3s ease; font-weight: 500;">
-                    <i class="fas fa-trash-alt"></i> Clear All
-                </button>
-                <span id="selectedCount"
-                    style="margin-left: auto; padding: 0.75rem; color: var(--text-muted); font-size: 0.875rem;">0
-                    selected</span>
-            </div>
-            <div style="overflow-x:auto;">
-                <table style="width:100%; border-collapse:collapse; min-width: 600px;">
-                    <thead style="background: rgba(139, 92, 246, 0.1); border-bottom: 1px solid var(--border-color)">
-                        <tr>
-                            <th style="padding:1rem; text-align:center; font-weight:600; width: 50px;">
-                                <input type="checkbox" id="selectAll"
-                                    style="cursor: pointer; width: 18px; height: 18px;">
-                            </th>
-                            <th style="padding:1rem; text-align:left; font-weight:600" data-i18n="table_name">Name</th>
-                            <th style="padding:1rem; text-align:left; font-weight:600" data-i18n="table_address">Address
-                            </th>
-                            <th style="padding:1rem; text-align:left; font-weight:600" data-i18n="table_phone">Phone
-                            </th>
-                            <th style="padding:1rem; text-align:left; font-weight:600" data-i18n="table_rating">Rating
-                            </th>
-                            <th style="padding:1rem; text-align:left; font-weight:600" data-i18n="table_city">City</th>
-                            <th style="padding:1rem; text-align:center; font-weight:600" data-i18n="table_actions">
-                                Actions
-                            </th>
-                        </tr>
-                    </thead>
-                    <tbody id="scrapingTable">
-                        <!-- Data -->
-                    </tbody>
-                </table>
+            <!-- Results Table Container -->
+            <div class="glass-effect rounded-3xl border border-white/10 shadow-xl overflow-hidden">
+                <div
+                    class="px-8 py-8 border-b border-white/5 flex flex-wrap items-center justify-between gap-4 bg-[#1e293b]/50">
+                    <div class="flex gap-4 px-10 buttons-section">
+                        <button id="deleteSelectedBtn" class="scraping-action-btn">
+                            <i class="fas fa-trash"></i> Delete Selected
+                        </button>
+                        <button id="clearAllBtn" class="scraping-action-btn">
+                            <i class="fas fa-trash-alt"></i> Clear All
+                        </button>
+                    </div>
+                    <span id="selectedCount" class="text-xs font-bold opacity-40 uppercase tracking-widest">0
+                        selected</span>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-white/5">
+                                <th class="px-8 py-5 text-center w-20">
+                                    <input type="checkbox" id="selectAll" class="w-5 h-5 cursor-pointer accent-primary">
+                                </th>
+                                <th class="px-6 py-5 text-xs font-black opacity-40 uppercase tracking-widest"
+                                    data-i18n="table_name">Name</th>
+                                <th class="px-6 py-5 text-xs font-black opacity-40 uppercase tracking-widest"
+                                    data-i18n="table_address">Address</th>
+                                <th class="px-6 py-5 text-xs font-black text-gray-400 uppercase tracking-widest"
+                                    data-i18n="table_phone">Phone</th>
+                                <th class="px-6 py-5 text-xs font-black text-gray-400 uppercase tracking-widest text-center"
+                                    data-i18n="table_rating">Rating</th>
+                                <th class="px-6 py-5 text-xs font-black text-gray-400 uppercase tracking-widest"
+                                    data-i18n="table_city">City</th>
+                                <th class="px-8 py-5 text-xs font-black text-gray-400 uppercase tracking-widest text-right"
+                                    data-i18n="table_actions">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="scrapingTable" class="divide-y divide-gray-50">
+                            <!-- Data injected here -->
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
     </div>
 
-
+    <!-- Footer -->
     <footer class="footer">
         <div class="footer-content">
             <div class="footer-brand">
                 <a href="/" class="brand"><i class="fas fa-bolt"></i> FreelancerHub</a>
-                <p class="footer-slogan" data-i18n="footer_slogan">Connecting Moroccan talent with global opportunities.
-                </p>
+                <p class="footer-slogan" data-i18n="footer_slogan">Connecting Moroccan talent with global
+                    opportunities.
+                    Find the best experts in a few clicks.</p>
                 <div class="footer-socials">
                     <a href="#" class="social-link"><i class="fab fa-linkedin-in"></i></a>
-                    <a href="#" class="social-link"><i class="fab fa-github"></i></a>
                     <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+                    <a href="#" class="social-link"><i class="fab fa-github"></i></a>
                 </div>
             </div>
-
-            <div class="footer-nav">
-                <h4 data-i18n="footer_links">Quick Links</h4>
+            <div class="footer-section">
+                <h4 data-i18n="footer_platform">Platform</h4>
                 <ul class="footer-links">
                     <li><a href="/index.html" data-i18n="nav_freelancers">Freelancers</a></li>
-                    <li><a href="/about.html" data-i18n="nav_about">About</a></li>
+                    <li><a href="/about.html" data-i18n="nav_about">About Us</a></li>
                     <li><a href="/statistics.html" data-i18n="nav_stats">Statistics</a></li>
                 </ul>
             </div>
-
-            <div class="footer-contact">
-                <h4 data-i18n="footer_contact">Contact</h4>
+            <div class="footer-section">
+                <h4 data-i18n="footer_support">Support</h4>
                 <ul class="footer-links">
-                    <li><a href="mailto:contact@freelancerhub.ma"><i class="fas fa-envelope"></i>
-                            contact@freelancerhub.ma</a></li>
-                    <li><a href="#"><i class="fas fa-map-marker-alt"></i> Casablanca, Morocco</a></li>
+                    <li><a href="#" data-i18n="footer_help">Help Center</a></li>
+                    <li><a href="#" data-i18n="footer_terms">Terms of Service</a></li>
+                    <li><a href="#" data-i18n="footer_privacy">Privacy Policy</a></li>
                 </ul>
             </div>
         </div>
@@ -147,7 +158,20 @@
     <script src="js/auth.js"></script>
     <script src="js/modal.js"></script>
     <script src="js/scraping.js"></script>
-    <script>checkAuth();</script>
+    <script src="js/chatbot.js"></script>
+
+    <!-- Chatbot Widget -->
+    <div id="chatbot-widget-container"></div>
+
+    <script>
+        // Load chatbot widget HTML
+        fetch('chatbot-widget.html')
+            .then(response => response.text())
+            .then(html => {
+                document.getElementById('chatbot-widget-container').innerHTML = html;
+            })
+            .catch(error => console.error('Error loading chatbot widget:', error));
+    </script>
 </body>
 
 </html>
